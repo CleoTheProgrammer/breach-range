@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Breach Range helper. Usage: ./scripts/run.sh [up|down|test]
-# `up` prompts for the instructor password (Rebonametlholofa / leaderboard page),
-# the host ports, and the public IP, so you can hand students one address.
-# Non-interactive? Set INSTRUCTOR_PASSWORD / TARGET_PORT / CONSOLE_PORT / PUBLIC_HOST
-# in the environment and the matching prompt is skipped.
+# `up` generates strong machine secrets (per-stage flag peppers, console DB
+# passwords, audit secret) into .env on first run, then prompts for the instructor
+# password, host ports and public IP. Non-interactive? Set INSTRUCTOR_PASSWORD /
+# TARGET_PORT / CONSOLE_PORT / PUBLIC_HOST in the environment to skip prompts.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+gen() { openssl rand -hex 24 2>/dev/null || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+
+ensure_secret() {       # $1=env var name; write a strong random value to .env if absent
+  local var="$1"; touch .env
+  if ! grep -q "^${var}=" .env; then
+    printf '%s=%s\n' "$var" "$(gen)" >> .env
+    echo "  (generated $var into .env)"
+  fi
+}
 
 ask() {                 # $1=label  $2=default  $3=env var name
   local label="$1" def="$2" var="$3" val
@@ -21,21 +31,18 @@ ask_secret() {          # $1=label  $2=env var name   (typed input is hidden)
 
 case "${1:-up}" in
   up)
+    # Machine secrets, generated once into .env (gitignored), read by docker compose.
+    for v in PEPPER_S1 PEPPER_S2 PEPPER_S3 AUDIT_SECRET CONSOLEDB_ROOT CONSOLEDB_PASS; do ensure_secret "$v"; done
     DEF_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"; [ -n "$DEF_IP" ] || DEF_IP="127.0.0.1"
     INSTRUCTOR_PASSWORD="$(ask_secret 'Instructor password for the Rebonametlholofa (leaderboard) page' INSTRUCTOR_PASSWORD)"
     if [ -z "$INSTRUCTOR_PASSWORD" ]; then
       INSTRUCTOR_PASSWORD='change-me-instructor'
       echo "  (no password entered, using the default 'change-me-instructor', change it next time)"
     fi
-    AUDIT_SECRET="$(ask_secret 'Audit log secret (keeps the audit chain tamper-proof)' AUDIT_SECRET)"
-    if [ -z "$AUDIT_SECRET" ]; then
-      AUDIT_SECRET='change-me-audit-secret'
-      echo "  (no audit secret entered, using the default, change it next time)"
-    fi
     TARGET_PORT="$(ask 'Target port'  8080 TARGET_PORT)"
     CONSOLE_PORT="$(ask 'Console port' 8081 CONSOLE_PORT)"
     PUBLIC_HOST="$(ask 'Public IP' "$DEF_IP" PUBLIC_HOST)"
-    export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD AUDIT_SECRET TARGET_PORT CONSOLE_PORT PUBLIC_HOST
+    export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD TARGET_PORT CONSOLE_PORT PUBLIC_HOST
     docker compose up --build -d
     echo
     echo "=============================================================="

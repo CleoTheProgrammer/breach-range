@@ -1,16 +1,6 @@
--- Create both databases and access-scoped users.
--- The target user can touch ONLY the kestrel db, so SQLi/RCE in the target
--- can never read the console's player keys or scores.
-CREATE DATABASE IF NOT EXISTS kestrel;
-CREATE DATABASE IF NOT EXISTS console;
-
-CREATE USER IF NOT EXISTS 'kestrel_app'@'%' IDENTIFIED BY 'Summer2023!';
-GRANT SELECT, INSERT, UPDATE, DELETE ON kestrel.* TO 'kestrel_app'@'%';
-
-CREATE USER IF NOT EXISTS 'console_app'@'%' IDENTIFIED BY 'console-strong-pw';
-GRANT SELECT, INSERT, UPDATE, DELETE ON console.* TO 'console_app'@'%';
-FLUSH PRIVILEGES;
-
+-- Target database (kestrel schema + seed). Runs in its OWN MySQL server on an
+-- isolated network; the console's data lives in a separate server the target
+-- cannot reach. The DB/user are created by the container's MYSQL_* env.
 USE kestrel;
 
 CREATE TABLE users (
@@ -51,8 +41,6 @@ INSERT INTO users (username,password,full_name,email,role,api_token,phone,ssn) V
 ('admin',  '7488e331b8b64e5794da3fa4eb10ad5d', 'Site Administrator', 'admin@kestrelfreight.co.za', 'admin', 'tok_adm_00ff9', '0115550100', '0000000000000'),
 ('driver', '5f4dcc3b5aa765d61d8327deb882cf99', 'Sipho Ndlovu', 'driver1@kestrelfreight.co.za', 'customer', 'tok_cust_d9a1', '0825551212', '8502025800088');
 
--- Note: flags are no longer stored. The target renders a per-player flag at
--- runtime for shipment id 42 (see shipment.php + flags.php).
 INSERT INTO shipments (tracking,owner_id,origin,destination,status,value_zar,notes) VALUES
 ('KF-100001',1,'Johannesburg','Durban','In Transit',12500.00,'Fragile - electronics'),
 ('KF-100002',1,'Cape Town','Pretoria','Delivered',4300.00,'Signed by reception'),

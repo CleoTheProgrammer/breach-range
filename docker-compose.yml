@@ -1,6 +1,11 @@
-# Breach Range (Stage 1): target + console + shared db.
-# ISOLATED TRAINING LAB ONLY. Do not expose to any untrusted network.
+# Breach Range: multi-stage training range.
+# The TARGETS are deliberately vulnerable. The CONSOLE (scoring/leaderboard/audit)
+# is the secure side and is network-isolated from the targets: a player who gets
+# RCE on a target cannot reach the console, its database, or the scoring data.
+# Secrets (peppers, console DB passwords, audit secret) are generated into .env by
+# scripts/run.sh, never the repo defaults below. ISOLATED LAB NETWORK ONLY.
 services:
+  # ---- Perimeter target (Stage 1), deliberately vulnerable -------------------
   target:
     build: ./web
     container_name: kestrel_target
@@ -8,17 +13,37 @@ services:
       - "${BIND_HOST:-0.0.0.0}:${TARGET_PORT:-8080}:80"
     environment:
       TZ: "Africa/Johannesburg"
-      DB_HOST: db
+      DB_HOST: targetdb
       DB_NAME: kestrel
       DB_USER: kestrel_app
       DB_PASS: Summer2023!        # intentionally weak, part of the scenario
       APP_STAGE: "1"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"   # shared with console, NOT given to players
+      FLAG_PEPPER: "${PEPPER_S1:-INSECURE-change-me-run-scripts-run.sh}"
     depends_on:
-      db:
+      targetdb:
         condition: service_healthy
-    networks: [range, corp, cloud]
+    networks: [tnet, corp, cloud]
 
+  targetdb:
+    image: mysql:8.0
+    command: --default-time-zone=+02:00
+    container_name: target_db
+    environment:
+      TZ: "Africa/Johannesburg"
+      MYSQL_ROOT_PASSWORD: "${TARGETDB_ROOT:-root}"
+      MYSQL_DATABASE: kestrel
+      MYSQL_USER: kestrel_app
+      MYSQL_PASSWORD: Summer2023!
+    volumes:
+      - ./db/target-init.sql:/docker-entrypoint-initdb.d/target-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${TARGETDB_ROOT:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [tnet]
+
+  # ---- Scoring console (secure), isolated on its own network -----------------
   console:
     build: ./console
     container_name: range_console
@@ -26,139 +51,109 @@ services:
       - "${BIND_HOST:-0.0.0.0}:${CONSOLE_PORT:-8081}:80"
     environment:
       TZ: "Africa/Johannesburg"
-      DB_HOST: db
+      DB_HOST: consoledb
       DB_NAME: console
       DB_USER: console_app
-      DB_PASS: console-strong-pw
+      DB_PASS: "${CONSOLEDB_PASS:-console-strong-pw}"
       TARGET_URL: "http://${PUBLIC_HOST:-127.0.0.1}:${TARGET_PORT:-8080}"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"   # must match target
+      PEPPER_S1: "${PEPPER_S1:-INSECURE-change-me-run-scripts-run.sh}"
+      PEPPER_S2: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}"
+      PEPPER_S3: "${PEPPER_S3:-INSECURE-change-me-run-scripts-run.sh}"
       INSTRUCTOR_PASSWORD: "${INSTRUCTOR_PASSWORD:-change-me-instructor}"
       AUDIT_SECRET: "${AUDIT_SECRET:-change-me-audit-secret}"
     depends_on:
-      db:
+      consoledb:
         condition: service_healthy
-    networks: [range]
+    networks: [cnet]
 
-  db:
+  consoledb:
     image: mysql:8.0
     command: --default-time-zone=+02:00
-    container_name: range_db
+    container_name: console_db
     environment:
       TZ: "Africa/Johannesburg"
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: "${CONSOLEDB_ROOT:-console-root-change-me}"
+      MYSQL_DATABASE: console
+      MYSQL_USER: console_app
+      MYSQL_PASSWORD: "${CONSOLEDB_PASS:-console-strong-pw}"
     volumes:
-      - ./db/00-init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
-      - ./db/10-console.sql:/docker-entrypoint-initdb.d/10-console.sql:ro
+      - ./db/console-init.sql:/docker-entrypoint-initdb.d/console-init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${CONSOLEDB_ROOT:-console-root-change-me}"]
       interval: 5s
       timeout: 5s
       retries: 10
-    networks: [range]
+    networks: [cnet]
 
+  # ---- Stage 2 internal services (corp network), reached via the pivot -------
   intranet:
     image: php:8.2-cli
     container_name: corp_intranet
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage2/intranet:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage2/intranet:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [corp]
-
   finance:
     image: php:8.2-cli
     container_name: corp_finance
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage2/finance:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage2/finance:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [corp]
-
   secrets:
     image: php:8.2-cli
     container_name: corp_secrets
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage2/secrets:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage2/secrets:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [corp]
-
   database:
     image: php:8.2-cli
     container_name: corp_database
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage2/database:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage2/database:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [corp]
-
   jumpbox:
     image: php:8.2-cli
     container_name: corp_jumpbox
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage2/jumpbox:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage2/jumpbox:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [corp]
-
   dc:
     image: php:8.2-cli
     container_name: corp_dc
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage2/dc:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage2/dc:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [corp]
 
+  # ---- Stage 3 cloud services (cloud network) --------------------------------
   s3:
     image: php:8.2-cli
     container_name: cloud_s3
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage3/s3:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage3/s3:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S3:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [cloud]
-
   metadata:
     image: php:8.2-cli
     container_name: cloud_metadata
     command: php -S 0.0.0.0:80 /app/index.php
-    volumes:
-      - ./stage3/metadata:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage3/metadata:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S3:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [cloud]
-
   iam:
     image: php:8.2-cli
     container_name: cloud_iam
     command: php -S 0.0.0.0:80 -t /app
-    volumes:
-      - ./stage3/iam:/app:ro
-    environment:
-      TZ: "Africa/Johannesburg"
-      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    volumes: [ "./stage3/iam:/app:ro" ]
+    environment: { TZ: "Africa/Johannesburg", FLAG_PEPPER: "${PEPPER_S3:-INSECURE-change-me-run-scripts-run.sh}" }
     networks: [cloud]
 
 networks:
-  range:
-    driver: bridge
-  corp:
-    driver: bridge
-  cloud:
-    driver: bridge
+  tnet:  { driver: bridge }   # target <-> targetdb only
+  cnet:  { driver: bridge }   # console <-> consoledb only (target cannot reach)
+  corp:  { driver: bridge }   # target <-> Stage 2 internal services
+  cloud: { driver: bridge }   # target <-> Stage 3 cloud services

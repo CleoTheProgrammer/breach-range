@@ -21,6 +21,19 @@ if ($match === null) {
     header('Location: /challenges.php'); exit;
 }
 
+// Stage-order enforcement: no submitting a later stage's flag before clearing the prior stage.
+$cstage = (int)(challenges()[$match]['stage'] ?? 1);
+if ($cstage >= 2 && !stage1_complete($P['id'])) {
+    audit('flag_blocked', 'stage_order vuln=' . $match);
+    $_SESSION['flash'] = ['err', 'Clear Stage 1 before submitting Stage 2 flags.'];
+    header('Location: /challenges.php'); exit;
+}
+if ($cstage >= 3 && !stage2_complete($P['id'])) {
+    audit('flag_blocked', 'stage_order vuln=' . $match);
+    $_SESSION['flash'] = ['err', 'Clear Stage 2 before submitting Stage 3 flags.'];
+    header('Location: /stage2.php'); exit;
+}
+
 $prog = progress_for($P['id']);
 if (!empty($prog[$match]['flag'])) {
     $_SESSION['flash'] = ['ok', 'Already captured. Here is the debrief again.'];

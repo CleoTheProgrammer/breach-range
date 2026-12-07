@@ -1,4 +1,5 @@
--- Console (scoreboard / LMS) schema. Secure side of the range.
+-- Console database (players, progress, audit). Runs in its OWN MySQL server on an
+-- isolated network that the target cannot reach.
 USE console;
 
 CREATE TABLE players (

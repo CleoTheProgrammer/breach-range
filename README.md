@@ -112,4 +112,4 @@ with `docker compose down -v` once. Set a real `AUDIT_SECRET` and keep it privat
 `TARGET_PORT`, `CONSOLE_PORT` (host ports), `PUBLIC_HOST` (IP in the console's launch links),
 `BIND_HOST` (default `0.0.0.0`; set `127.0.0.1` to go back to local-only), `INSTRUCTOR_PASSWORD`,
 `AUDIT_SECRET` (keys the tamper-evident audit chain; change it),
-`FLAG_PEPPER` (change before an event).
+`PEPPER_S1/S2/S3`, `AUDIT_SECRET`, `CONSOLEDB_*` (auto-generated into .env by run.sh; see SECURITY.md).
