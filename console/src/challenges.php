@@ -10,6 +10,15 @@ $cleared = stage1_complete($P['id']);
 require_once __DIR__ . '/includes/header.php'; ?>
 
 <div class="panel">
+  <div style="color:#8aa0b4;font-size:12px;letter-spacing:2px;text-transform:uppercase">Operation brief, Stage 1</div>
+  <h1 style="margin:6px 0 12px">Last Mile</h1>
+  <p style="line-height:1.6">Kestrel Freight rushed a customer portal and partner API to launch and cut corners doing it.
+     You are assessing the perimeter, everything an anonymous attacker can reach. Get in without credentials, pivot from
+     customer to administrator, reach what was never meant to face the internet, and get code execution on the host.
+     Capture the flags; clearing them opens the way inside.</p>
+</div>
+
+<div class="panel">
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
     <div>
       <div style="color:#8aa0b4;font-size:12px;letter-spacing:2px;text-transform:uppercase">Your target</div>
@@ -34,10 +43,14 @@ require_once __DIR__ . '/includes/header.php'; ?>
     </div>
     <div style="margin-left:auto">
       <?php if ($cleared): ?>
-        <a class="btn" href="/stage2.php">Stage 2 unlocked &rarr;</a>
+        <a class="btn" href="/stage2.php">Enter Stage 2 &rarr;</a>
       <?php endif; ?>
     </div>
   </div>
+  <?php if ($cleared): ?>
+    <p style="color:#3ad29f;margin:12px 0 0;line-height:1.6"><b>Stage 1 cleared, perimeter breached.</b>
+       You hold admin and a shell on the portal host. Next: <b>Stage 2, Inside the Fence</b>, pivot into the internal network.</p>
+  <?php endif; ?>
 </div>
 
 <div class="panel">

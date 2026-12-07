@@ -25,7 +25,8 @@ require_once __DIR__ . '/includes/header.php'; ?>
     <li>Escalate IAM to full cloud administrator</li>
   </ul>
   <?php if ($s3done): ?>
-    <p style="margin-top:14px"><a class="btn" href="/victory.php">Campaign complete &rarr;</a></p>
+    <p style="color:#3ad29f;margin-top:14px;line-height:1.6"><b>Stage 3 cleared, cloud owned.</b> Every layer of Kestrel Freight is yours.</p>
+    <p><a class="btn" href="/victory.php">Campaign complete &rarr;</a></p>
   <?php endif; ?>
 </div>
 

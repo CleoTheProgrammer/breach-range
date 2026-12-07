@@ -21,8 +21,9 @@ require_once __DIR__ . '/includes/header.php'; ?>
   <ul style="line-height:1.7">
     <?php foreach ($b['objectives'] as $o): ?><li><?= htmlspecialchars($o) ?></li><?php endforeach; ?>
   </ul>
-  <?php if (stage2_complete($P['id'])): ?>
-    <p style="margin-top:14px"><a class="btn" href="/stage3.php">Stage 3 unlocked &rarr;</a></p>
+  <?php if ($s2done): ?>
+    <p style="color:#3ad29f;margin-top:14px;line-height:1.6"><b>Stage 2 cleared, domain owned.</b> The deploy service leaked cloud keys. Next: <b>Stage 3, Cloud Cover</b>.</p>
+    <p><a class="btn" href="/stage3.php">Enter Stage 3 &rarr;</a></p>
   <?php endif; ?>
 </div>
 
