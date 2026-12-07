@@ -52,7 +52,7 @@ function challenges() {
   ],
   'crypto' => [
     'title'=>'Cryptographic failure, weak password storage','owasp'=>'Web A02:2021 Cryptographic Failures','surface'=>'web',
-    'what'=>'Passwords are stored as unsalted MD5. These hashes are trivially cracked with wordlists/rainbow tables, so a user's password falls quickly once the hashes leak.',
+    'what'=>'Passwords are stored as unsalted MD5. These hashes are trivially cracked with wordlists/rainbow tables, so passwords fall quickly once the hashes leak.',
     'impact'=>"When Kestrel's user table leaks (via the SQLi or the legacy API here), every password is effectively plaintext. Because people reuse passwords, the damage spreads to staff email, banking and other services, multiplying a single breach into many.",
     'fix'=>'Store passwords with a slow, salted, memory-hard algorithm (bcrypt, scrypt or Argon2). Never use MD5/SHA1 for passwords. Add MFA, and encrypt sensitive fields at rest with managed keys.',
     'quiz'=>[
