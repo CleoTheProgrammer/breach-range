@@ -46,6 +46,8 @@ curl -H "X-Player-Key: <?= htmlspecialchars($P['player_key']) ?>" "http://iam/?a
     <input name="flag" placeholder="FLAG{...}" style="flex:1;min-width:260px;margin:0" required>
     <button class="btn" type="submit">Submit</button>
   </form>
+  <p style="font-size:13px;color:#f4a400;margin:12px 0 0"><b>Rule:</b> take a screenshot for every flag you capture.</p>
+  <p style="font-size:12px;color:#8aa0b4;margin:4px 0 0">Tip: keep an empty Google Doc open and paste each screenshot into it as you go, that is your supporting evidence for the challenge.</p>
 </div>
 
 <div class="panel">

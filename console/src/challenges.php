@@ -16,6 +16,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
      You are assessing the perimeter, everything an anonymous attacker can reach. Get in without credentials, pivot from
      customer to administrator, reach what was never meant to face the internet, and get code execution on the host.
      Capture the flags; clearing them opens the way inside.</p>
+  <p style="line-height:1.6;color:#f4a400;margin-top:10px"><b>Evidence rule:</b> screenshot every flag. Keep an empty Google Doc open and paste each screenshot in as you go, that is your proof for each challenge.</p>
 </div>
 
 <div class="panel">
@@ -59,6 +60,8 @@ require_once __DIR__ . '/includes/header.php'; ?>
     <input name="flag" placeholder="FLAG{...}" style="flex:1;min-width:260px;margin:0" required>
     <button class="btn" type="submit">Submit</button>
   </form>
+  <p style="font-size:13px;color:#f4a400;margin:12px 0 0"><b>Rule:</b> take a screenshot for every flag you capture.</p>
+  <p style="font-size:12px;color:#8aa0b4;margin:4px 0 0">Tip: keep an empty Google Doc open and paste each screenshot into it as you go, that is your supporting evidence for the challenge.</p>
 </div>
 
 <?php $vis = challenges_visible(); ?>
