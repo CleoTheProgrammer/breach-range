@@ -79,10 +79,19 @@ case "${1:-up}" in
     export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD TARGET_PORT CONSOLE_PORT PUBLIC_HOST
     docker compose up --build -d --remove-orphans
 
-    # --- reachability test (from this VM) -----------------------------------
-    echo; echo "Waiting for services to answer..."
-    for i in $(seq 1 30); do curl -fsS --max-time 2 "http://127.0.0.1:${CONSOLE_PORT}/index.php" >/dev/null 2>&1 && break || sleep 2; done
+    # --- reachability test: wait for BOTH services to finish booting ---------
+    echo; printf "Waiting for services to finish booting (DB init can take a minute)"
+    ready=0
+    for i in $(seq 1 90); do
+      if curl -fsS --max-time 2 "http://127.0.0.1:${CONSOLE_PORT}/index.php" >/dev/null 2>&1          && curl -fsS --max-time 2 "http://127.0.0.1:${TARGET_PORT}/index.php" >/dev/null 2>&1; then
+        ready=1; break
+      fi
+      printf "."; sleep 2
+    done
+    echo
+    [ "$ready" = 1 ] && echo "Both services are up." || echo "Timed out waiting; reporting current state."
     LOCAL_C="$(reachable "http://127.0.0.1:${CONSOLE_PORT}/index.php")"
+    LOCAL_T="$(reachable "http://127.0.0.1:${TARGET_PORT}/index.php")"
     PUB_C="$(reachable "http://${PUBLIC_HOST}:${CONSOLE_PORT}/index.php")"
     PUB_T="$(reachable "http://${PUBLIC_HOST}:${TARGET_PORT}/index.php")"
     echo "=============================================================="
@@ -96,12 +105,13 @@ case "${1:-up}" in
       echo "       reflect what players see, verify from a player machine."
     fi
     if [ "$PUB_C" != "OK" ] || [ "$PUB_T" != "OK" ]; then
-      echo " !! Not reachable at $PUBLIC_HOST from the VM (locally: console=$LOCAL_C)."
-      if [ "$LOCAL_C" = "OK" ]; then
-        echo "    The app is up but $PUBLIC_HOST is blocked. Likely a firewall:"
+      echo " !! Not fully reachable at $PUBLIC_HOST from the VM (locally: console=$LOCAL_C, target=$LOCAL_T)."
+      if [ "$LOCAL_C" = "OK" ] && [ "$LOCAL_T" = "OK" ]; then
+        echo "    Both apps are up locally but $PUBLIC_HOST is blocked externally. Likely a firewall:"
         echo "      sudo ufw allow ${TARGET_PORT}/tcp && sudo ufw allow ${CONSOLE_PORT}/tcp"
       else
-        echo "    The app did not answer locally either, check: docker compose ps / docker compose logs."
+        echo "    A service did not answer locally, give it a few more seconds, or check:"
+        echo "      docker compose ps   /   docker compose logs target consoledb targetdb"
       fi
     else
       echo " Reachable and working from the VM. Hand out $PUBLIC_HOST."
