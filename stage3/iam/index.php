@@ -13,6 +13,6 @@ if ($key !== 'AKIAKESTRELDEMO0001' && $key !== 'ASIAKESTRELROLE0002') {
     echo "You are now cloud administrator. Full account takeover of KESTREL-CLOUD.\n\n";
     echo "FLAG: ".pf('s3_iam')."\n";
 } else {
-    echo "Your key carries iam:AttachUserPolicy (misconfigured). Escalate with:\n";
-    echo "  ?action=AttachUserPolicy&policy=AdministratorAccess\n";
+    echo "Authenticated. Your principal has broad, misconfigured IAM permissions.\n";
+    echo "Find an IAM action that lets you grant yourself more access.\n";
 }
