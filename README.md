@@ -1,120 +1,142 @@
-# Breach Range, Stage 1 ("Last Mile")
+# Breach Range
 
-A deliberately vulnerable training range in the lineage of DVWA / OWASP Juice Shop, wrapped in a
-real scoring + learning platform. You attack a fictional logistics company, **Kestrel Freight
-Solutions**, capture a flag for each weakness, then learn the risk, the business impact and the
-fix, and prove it on a quiz. Covers the **OWASP Web Top 10 (2021)** and **OWASP API Top 10 (2023)**.
+A self-hosted, multi-stage **offensive-security CTF**. You run it on a VM, hand out an address,
+and anyone can play from their browser and a shell. It is built to teach the attacker mindset
+end to end, not just isolated tricks.
 
-> **Isolated network only.** The target is intentionally insecure. Never put it on a public or shared
-> network. Ports are bound to 127.0.0.1. Run it on a disposable VM behind NAT.
+> **Isolated, trusted network only.** The targets are deliberately vulnerable by design. Never
+> expose them on a public or shared network. Run on a VM behind NAT, bridged, or host-only.
 
-## Three services
-| Service | URL | Role |
-|---------|-----|------|
-| **Console** | http://127.0.0.1:8081 | Secure. Accounts, flags, leaderboard, lessons, quizzes. Start here. |
-| **Target** (Kestrel) | http://127.0.0.1:8080 | Deliberately vulnerable portal + API. What you attack. |
-| **db** | internal | One MySQL, two access-scoped databases, so the target can never read the console's data. |
+## What it is
 
-## How a player moves through it
-1. Open the **console** (:8081), read the Stage 1 briefing, hit **Go** and enlist a handle.
-2. Hit **Launch target**. That binds your personal key to the target so your flags are unique to you.
-3. Attack the target. Each weakness reveals a FLAG only you can get.
-4. **Submit** the flag in the console, it unlocks that vuln's risk + business impact + remediation.
-5. Pass the **hard quiz** for the rest of the points. Climb the **leaderboard**.
+You are assessing a fictional company, **Kestrel Freight Solutions**, a logistics firm that
+rushed its systems to launch and cut corners doing it. The engagement runs across three
+escalating environments:
 
-Flags are FLAG{vuln_HMAC(your_key + secret_pepper)}, so they cannot be shared or googled.
-Submitting someone else's flag is detected and rejected.
+- **Stage 1, the perimeter** — its internet-facing customer portal and partner API.
+- **Stage 2, inside the fence** — the internal corporate network behind the perimeter.
+- **Stage 3, cloud cover** — the company's cloud account.
 
-## Run it (Docker)
-Use the helper so it prompts you for host ports (defaults 8080/8081), handy when a port is taken:
-```bash
-./scripts/run.sh up
-```
-Or run compose directly, overriding ports as needed:
-```bash
-TARGET_PORT=8080 CONSOLE_PORT=8081 docker compose up --build -d
-```
-Console is the console port (start here), target is the target port, both on 127.0.0.1.
-Tear down and wipe data: `docker compose down -v`.
+**30 flags** in total. Each flag is one real vulnerability you have to find and exploit. It is in
+the spirit of DVWA / OWASP Juice Shop, but as a full campaign with a scoring console, lessons,
+quizzes, and a leaderboard.
 
-**Data & clean start:** databases persist across `up` on the same machine (progress is kept).
-A brand-new machine always starts clean (volumes are per-machine). For a clean start on the same
-machine, `./scripts/run.sh reset` wipes all players, progress, scores and the audit log, then brings
-up a fresh instance.
+## The intention
 
-Target seed logins (for the scenario): tshepo:123456789, lerato:letmein, admin:admin12345.
+Practice real tradecraft the way an engagement actually flows: recon, find a foothold, escalate,
+pivot, loot, repeat. Along the way you cover web and API exploitation, post-exploitation and
+lateral movement, pivoting into an internal network, credential chaining, and cloud attack paths.
+Every flag you capture unlocks a short debrief, what the weakness is, why it matters to the
+business, and how it should have been fixed, plus a quiz. So you leave understanding both the
+attack and the defence.
 
-## Workflow: GitLab + Ubuntu VM
-```bash
-git add -A && git commit -m "Stage 1 breach range + console"
-git remote add origin git@gitlab.com:<you>/breach-range.git
-git push -u origin main
-```
-On the Ubuntu VM:
-```bash
-sudo apt install -y docker.io docker-compose-plugin
-git clone git@gitlab.com:<you>/breach-range.git && cd breach-range && docker compose up --build -d
-```
+## How to think about it
 
-## Notes
-- **Change FLAG_PEPPER** in docker-compose.yml (same value for target and console) before a real
-  event, so flags are specific to your deployment.
-- The payloads/ webshell and reverse shell may be flagged by antivirus on a Windows checkout, that
-  is a false positive on intentional range tooling; they are fine on the Linux VM.
-- Instructor answer key: `ANSWERS.md` (local only, gitignored, not in the repo). Narrative + design: docs/STORYLINE.md.
+- **Enumerate before you attack.** Look at everything a target exposes. Read responses, errors,
+  comments, odd endpoints. The way in is usually something someone left lying around.
+- **One flag = one real exploit.** You cannot guess or forge flags; you capture them by actually
+  doing the thing. Capture it, then submit it on the console.
+- **Chain your access.** A foothold in one place is the doorway to the next. What you loot early,
+  a password, a key, a credential, tends to open a later door. Keep notes.
+- **Work the story.** Each environment hands you the thread to the next. Follow it.
+- **Stuck? Buy a hint.** Every challenge has a hint that costs points. Use it when you are truly
+  blocked, not before.
+
+## The stages
+
+| Stage | Theme | Environment | Flags |
+|-------|-------|-------------|-------|
+| 1 | Last Mile | Perimeter web app + partner API | 21 |
+| 2 | Inside the Fence | Internal corporate network | 6 |
+| 3 | Cloud Cover | Cloud account | 3 |
+
+Clear every flag in a stage to unlock the next. Clear all three for the **campaign victory screen**.
+Difficulty ramps up: Stage 1 is the gentle on-ramp with the most guidance; Stages 2 and 3 give you
+less and expect you to enumerate and chain on your own.
+
+## The rules
+
+- **Screenshot every flag.** Keep a running document of your screenshots, that is your evidence
+  for each challenge. A flag with no proof of exploitation does not count.
+- **Flags are personal.** Every flag is unique to you, so there is nothing to share or copy from
+  someone else.
+- **Submit on the console, play fair.** Capture flags by exploiting, not by cheating the scoring.
+- **Isolated network only.** The targets are intentionally insecure; keep them off untrusted networks.
+
+## How scoring works
+
+1. Open the **console** in your browser and enlist a handle.
+2. **Launch the target** (this personalises your flags).
+3. Attack, capture a flag, and **submit** it on the console.
+4. Each capture unlocks a lesson and a quiz. Flags and quizzes earn points; hints cost points.
+5. The **leaderboard** ranks by flags first, then by who got there fastest. (Leaderboard is
+   instructor-only.)
+
+---
+
+## Setup on a VM
+
+**You need:** a Linux VM (Ubuntu works well) with Docker, the Docker Compose plugin, and git,
+and a network adapter that gives the VM a reachable IP (bridged or host-only in your hypervisor).
+
+1. **Install prerequisites** (once):
+   ```bash
+   sudo apt update && sudo apt install -y git docker.io docker-compose-plugin
+   sudo usermod -aG docker $USER && newgrp docker
+   ```
+2. **Get the code:**
+   ```bash
+   git clone <your-repository-url> && cd breach-range
+   ```
+3. **Bring it up:**
+   ```bash
+   ./scripts/run.sh up
+   ```
+   It will prompt for an instructor password, the host ports, and the public IP (detected from the
+   VM, pick from the list), wait for everything to finish booting, and then print the addresses and
+   confirm they are reachable.
+4. **Hand out the address it prints.** Players open the console in a browser and attack the target
+   at the shown IP and ports. If `ufw` is active, the script tells you which ports to open.
+
+## Using `scripts/run.sh`
+
+| Command | What it does |
+|---------|--------------|
+| `./scripts/run.sh up` | Build and start everything. Data **persists** across restarts on this machine. |
+| `./scripts/run.sh reset` | **Clean start:** wipe all players, progress, scores and audit, then start fresh (asks you to confirm). |
+| `./scripts/run.sh down` | Stop and remove the whole stack and its data. |
+| `./scripts/run.sh test` | Quick smoke test that the services answer. |
+
+**Clean start, quick guide:**
+- On a **brand-new machine** it is clean automatically (data is per-machine).
+- On the **same machine**, run `./scripts/run.sh reset` when you want a fresh board.
+
+The first `up` generates strong secrets into a local `.env` (gitignored); keep that file private.
+Change the instructor password from its default before hosting.
+
+## Hosting notes
+
+- Give the VM a **bridged** or **host-only** adapter so it has a LAN IP others can reach; `run.sh`
+  detects the VM's real addresses and lets you choose, it will not let you hand out an address the
+  VM does not actually have (there is an advanced option for cloud/NAT setups).
+- After boot, `run.sh` tests the target and console on the chosen IP and reports `[OK]` or not.
+- Open firewall ports if prompted.
 
 ## Layout
+
 ```
-web/       the target (PHP + Apache portal and API)
-console/   the scoring + learning platform (secure PHP app)
-db/        00-init.sql (target, scoped users) + 10-console.sql (platform schema)
-payloads/  webshell + reverse shell you upload during the RCE challenge
-docs/      STORYLINE.md (VULN-MAP removed; answers are in local ANSWERS.md)
+web/       Stage 1 target (web portal + partner API)
+console/   the scoring console (accounts, flags, lessons, quizzes, leaderboard, audit)
+stage2/    Stage 2 internal services
+stage3/    Stage 3 cloud services
+db/        database init
 scripts/   run.sh helper
-docker-compose.yml, .gitlab-ci.yml
+docs/      STORYLINE.md (narrative)
 ```
 
-## Hosting it (network-reachable)
-The services now publish on all interfaces, so players can reach them by the VM's IP and
-`nmap` the open ports. Run only on an **isolated, trusted network**, it is intentionally
-vulnerable.
+## Other docs
 
-1. In VirtualBox, give the VM a **Bridged** (or Host-only) adapter so it has a LAN IP players can reach.
-2. Bring it up and let the helper detect the IP and print what to hand out:
-```bash
-./scripts/run.sh up
-```
-   It prompts for the ports and the public IP (defaults to the detected one), then prints the
-   player URLs and the `nmap` target.
-3. If `ufw` is active on the VM, open the ports (the script reminds you):
-```bash
-sudo ufw allow 8080/tcp && sudo ufw allow 8081/tcp
-```
-4. Give players the IP. `nmap <ip>` shows the ports; the **target** is what they attack, the
-   **console** is where they submit flags.
-
-Tip: set the target to port 80 (`Target port: 80` at the prompt) for a more realistic scan.
-
-### Rebonametlholofa (the leaderboard) is instructor-only
-Players never see the Rebonametlholofa page, its nav link is hidden and it is password-gated.
-Set your password on the console service and keep it to yourself:
-```bash
-INSTRUCTOR_PASSWORD='your-secret' ./scripts/run.sh up
-```
-Then open `http://<ip>:<console-port>/rebonametlholofa.php`, enter the password once, and use the
-`lock` link to drop access again. Change `INSTRUCTOR_PASSWORD` from its default before hosting.
-
-### Audit log, non-repudiation (instructor-only)
-Every scoring action (register, login, blocked-handle attempt, flag submit and result, quiz pass,
-hint use, and instructor actions) is written to an append-only audit log, each entry HMAC-chained to
-the previous one with `AUDIT_SECRET`. Any edit or deletion breaks the chain and is flagged, and the
-chain cannot be forged without the secret. View it at `/tlareboneodirileng.php` (instructor-only, shown as "Tlareboneodirileng"
-in the nav once unlocked); the top banner says whether the chain is intact or where it was tampered.
-The audit table is created at DB init, so if you added this to an existing instance, recreate the DB
-with `docker compose down -v` once. Set a real `AUDIT_SECRET` and keep it private.
-
-### Env vars
-`TARGET_PORT`, `CONSOLE_PORT` (host ports), `PUBLIC_HOST` (IP in the console's launch links),
-`BIND_HOST` (default `0.0.0.0`; set `127.0.0.1` to go back to local-only), `INSTRUCTOR_PASSWORD`,
-`AUDIT_SECRET` (keys the tamper-evident audit chain; change it),
-`PEPPER_S1/S2/S3`, `AUDIT_SECRET`, `CONSOLEDB_*` (auto-generated into .env by run.sh; see SECURITY.md).
+- `SECURITY.md` — how the scoring system is protected from players (network isolation, per-stage
+  secrets, tamper-evident audit). Operator reading.
+- `docs/STORYLINE.md` — the narrative and the intent behind the campaign. No solutions.
+- The instructor answer key is kept **local only** (gitignored) and is not part of this repo.
