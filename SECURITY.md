@@ -36,10 +36,10 @@ A player with RCE on a given stage's box can read that stage's pepper from the p
 and forge that **stage's** remaining flags (not other stages', thanks to per-stage peppers, and not
 the scoring database, thanks to network isolation). Eliminating even this requires **one target
 instance per player** (flags baked per instance) rather than the shared-target model. For
-high-stakes or competitive events, run per-player instances; for classroom training the staged
+high-stakes or competitive events, run per-player instances; for general training the staged
 blast-radius limit is the pragmatic trade-off.
 
 ## Operator checklist
 - Run via `./scripts/run.sh up` (it generates the secrets). Set a real `INSTRUCTOR_PASSWORD`.
 - Keep `.env` secret. Never commit it.
-- Run only on an isolated lab/classroom network. The targets are intentionally insecure.
+- Run only on an isolated, trusted network. The targets are intentionally insecure.

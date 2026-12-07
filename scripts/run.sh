@@ -102,7 +102,7 @@ case "${1:-up}" in
     else
       echo " Reachable and working from the VM. Hand out $PUBLIC_HOST."
     fi
-    echo " Reminder: run this only on an isolated lab/classroom network."
+    echo " Reminder: run this only on an isolated, trusted network."
     ;;
   down) docker compose down -v --remove-orphans ;;
   test)

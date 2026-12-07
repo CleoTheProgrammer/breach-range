@@ -5,7 +5,7 @@ real scoring + learning platform. You attack a fictional logistics company, **Ke
 Solutions**, capture a flag for each weakness, then learn the risk, the business impact and the
 fix, and prove it on a quiz. Covers the **OWASP Web Top 10 (2021)** and **OWASP API Top 10 (2023)**.
 
-> **Isolated lab only.** The target is intentionally insecure. Never put it on a public or shared
+> **Isolated network only.** The target is intentionally insecure. Never put it on a public or shared
 > network. Ports are bound to 127.0.0.1. Run it on a disposable VM behind NAT.
 
 ## Three services
@@ -55,7 +55,7 @@ git clone git@gitlab.com:<you>/breach-range.git && cd breach-range && docker com
 - **Change FLAG_PEPPER** in docker-compose.yml (same value for target and console) before a real
   event, so flags are specific to your deployment.
 - The payloads/ webshell and reverse shell may be flagged by antivirus on a Windows checkout, that
-  is a false positive on intentional lab tooling; they are fine on the Linux VM.
+  is a false positive on intentional range tooling; they are fine on the Linux VM.
 - Instructor answer key: `ANSWERS.md` (local only, gitignored, not in the repo). Narrative + design: docs/STORYLINE.md.
 
 ## Layout
@@ -69,9 +69,9 @@ scripts/   run.sh helper
 docker-compose.yml, .gitlab-ci.yml
 ```
 
-## Hosting it for a class (network-reachable)
+## Hosting it (network-reachable)
 The services now publish on all interfaces, so players can reach them by the VM's IP and
-`nmap` the open ports. Run only on an **isolated lab / classroom network**, it is intentionally
+`nmap` the open ports. Run only on an **isolated, trusted network**, it is intentionally
 vulnerable.
 
 1. In VirtualBox, give the VM a **Bridged** (or Host-only) adapter so it has a LAN IP players can reach.

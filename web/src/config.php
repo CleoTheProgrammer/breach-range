@@ -1,5 +1,5 @@
 <?php
-// Central config for Kestrel Freight portal (Stage 1 lab build).
+// Central config for Kestrel Freight portal (Stage 1 build).
 session_start();
 date_default_timezone_set('Africa/Johannesburg');
 define('APP_STAGE', getenv('APP_STAGE') ?: '1');
