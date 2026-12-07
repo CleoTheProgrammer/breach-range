@@ -16,7 +16,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
     <tr><th>Route</th><td><?= htmlspecialchars($s['origin'].' to '.$s['destination']) ?></td></tr>
     <tr><th>Status</th><td><?= htmlspecialchars($s['status']) ?></td></tr>
     <tr><th>Declared value</th><td>R <?= htmlspecialchars($s['value_zar']) ?></td></tr>
-    <tr><th>Internal notes</th><td><?= $s['notes'] === '__RESTRICTED__' ? pf('idor') : htmlspecialchars($s['notes']) ?></td></tr>
+    <tr><th>Internal notes</th><td><?= ($s['notes'] === '__RESTRICTED__' && (int)$s['owner_id'] !== (int)$_SESSION['uid']) ? pf('idor') : htmlspecialchars($s['notes']) ?></td></tr>
   </table>
 <?php else: ?><p>Shipment not found.</p><?php endif; ?>
 </div>

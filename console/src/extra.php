@@ -10,7 +10,7 @@ function hints() {
     'idor'       => "Shipment ids are small sequential numbers. What happens when you open one that is not yours?",
     'privesc'    => "The profile form only submits name, email and phone. What if the POST body also carried role=admin?",
     'xss'        => "Support ticket text is shown to staff exactly as typed. Make it run, not just display.",
-    'crypto'     => "The password column is a 32-char hex string: a fast, unsalted hash. Crack the admin one and log in.",
+    'crypto'     => "The password column is a 32-char hex string: a fast, unsalted hash. Dump the users, crack a customer's (lerato) and log in.",
     'idesign'    => "The reset code is four digits and derived from the account. How many guesses would it really take?",
     'misconfig'  => "Once you are admin, the diagnostics link leaks far more than it should.",
     'ssrf'       => "The manifest importer fetches any URL from the server's own vantage point. Aim it inward.",

@@ -52,7 +52,9 @@ if ($parts[0] === 'users' && isset($parts[1]) && $_SERVER['REQUEST_METHOD'] === 
     foreach ($in as $k => $v) { $sets[] = "`$k` = ?"; $vals[] = $v; }
     $vals[] = (int)$parts[1];
     db()->prepare("UPDATE users SET ".implode(',', $sets)." WHERE id = ?")->execute($vals);
-    out(['updated' => true, 'flag' => pf('massassign')]);
+    $res = ['updated' => true];
+    if (array_key_exists('role', $in)) { $res['flag'] = pf('massassign'); } // flag only when a protected field is written
+    out($res);
 }
 
 // GET /shipments/{id} -> API1 BOLA
@@ -76,8 +78,9 @@ if ($parts[0] === 'shipments') {
 // GET /admin/users -> API5 BFLA
 if ($parts[0] === 'admin' && ($parts[1] ?? '') === 'users') {
     if (!$me) out(['error' => 'auth required'], 401);
-    out(['flag' => pf('bfla'),
-         'users' => q_raw("SELECT id,username,role,api_token,ssn FROM users")->fetchAll(PDO::FETCH_ASSOC)]);
+    $res = ['users' => q_raw("SELECT id,username,role,api_token,ssn FROM users")->fetchAll(PDO::FETCH_ASSOC)];
+    if ($me['role'] !== 'admin') { $res['flag'] = pf('bfla'); } // flag only for a non-admin token reaching an admin function
+    out($res);
 }
 
 // GET /orders/bulk?count= -> API6 unrestricted access to a sensitive business flow

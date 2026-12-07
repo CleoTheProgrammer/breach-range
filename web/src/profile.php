@@ -27,8 +27,8 @@ require_once __DIR__ . '/includes/header.php'; ?>
 <div class="card" style="max-width:520px">
   <h2 style="margin-top:0">My profile</h2>
   <?php if ($msg): ?><p style="color:#2e7d32"><?= $msg ?></p><?php endif; ?>
-  <?php if (($_SESSION['uname'] ?? '') === 'admin' && empty($_SESSION['escalated'])): ?>
-    <p style="color:#2e7d32">Authenticated as the real administrator. Your flag: <b><?= pf('crypto') ?></b></p>
+  <?php if (($_SESSION['uname'] ?? '') === 'lerato'): ?>
+    <p style="color:#2e7d32">Password recovered by cracking the leaked MD5 hash. Your flag: <b><?= pf('crypto') ?></b></p>
   <?php endif; ?>
   <form method="post">
     <label>Full name</label><input name="full_name" value="<?= htmlspecialchars($me['full_name']) ?>">
