@@ -43,7 +43,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
     </div>
     <div style="margin-left:auto">
       <?php if ($cleared): ?>
-        <a class="btn" href="/stage2.php">Enter Stage 2 &rarr;</a>
+        <a class="btn" href="/complete.php?stage=1">Stage 1 complete &rarr;</a>
       <?php endif; ?>
     </div>
   </div>

@@ -23,7 +23,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
   </ul>
   <?php if ($s2done): ?>
     <p style="color:#3ad29f;margin-top:14px;line-height:1.6"><b>Stage 2 cleared, domain owned.</b> The deploy service leaked cloud keys. Next: <b>Stage 3, Cloud Cover</b>.</p>
-    <p><a class="btn" href="/stage3.php">Enter Stage 3 &rarr;</a></p>
+    <p><a class="btn" href="/complete.php?stage=2">Stage 2 complete &rarr;</a></p>
   <?php endif; ?>
 </div>
 

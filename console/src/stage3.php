@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
   </ul>
   <?php if ($s3done): ?>
     <p style="color:#3ad29f;margin-top:14px;line-height:1.6"><b>Stage 3 cleared, cloud owned.</b> Every layer of Kestrel Freight is yours.</p>
-    <p><a class="btn" href="/victory.php">Campaign complete &rarr;</a></p>
+    <p><a class="btn" href="/complete.php?stage=3">Stage 3 complete &rarr;</a></p>
   <?php endif; ?>
 </div>
 
