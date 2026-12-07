@@ -43,7 +43,7 @@ case "${1:-up}" in
     CONSOLE_PORT="$(ask 'Console port' 8081 CONSOLE_PORT)"
     PUBLIC_HOST="$(ask 'Public IP' "$DEF_IP" PUBLIC_HOST)"
     export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD TARGET_PORT CONSOLE_PORT PUBLIC_HOST
-    docker compose up --build -d
+    docker compose up --build -d --remove-orphans
     echo
     echo "=============================================================="
     echo " Give students this IP:   $PUBLIC_HOST"
@@ -58,7 +58,7 @@ case "${1:-up}" in
     fi
     echo " Reminder: run this only on an isolated lab/classroom network."
     ;;
-  down) docker compose down -v ;;
+  down) docker compose down -v --remove-orphans ;;
   test)
     TARGET_PORT="${TARGET_PORT:-8080}"; CONSOLE_PORT="${CONSOLE_PORT:-8081}"
     CONSOLE="http://127.0.0.1:${CONSOLE_PORT}"; TARGET="http://127.0.0.1:${TARGET_PORT}"
