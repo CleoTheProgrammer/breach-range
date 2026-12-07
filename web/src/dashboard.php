@@ -11,6 +11,9 @@ require_once __DIR__ . '/includes/header.php'; ?>
   <?php if (!empty($_SESSION['sqli_flag'])): ?>
     <p style="color:#2e7d32">Bypass detected. Your flag: <b><?= htmlspecialchars($_SESSION['sqli_flag']) ?></b></p>
   <?php endif; ?>
+  <?php if (!empty($_SESSION['defaultcreds_flag'])): ?>
+    <p style="color:#2e7d32">Default credentials in use. Your flag: <b><?= htmlspecialchars($_SESSION['defaultcreds_flag']) ?></b></p>
+  <?php endif; ?>
   <?php if (($_SESSION['uname'] ?? '') === 'driver'): ?>
     <p style="color:#2e7d32">Weak credentials, no lockout. You broke into the driver account. Your flag: <b><?= pf('authn') ?></b></p>
   <?php endif; ?>

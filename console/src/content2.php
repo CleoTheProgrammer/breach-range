@@ -81,6 +81,17 @@ function challenges_more() {
       ['q'=>'The best way to avoid misconfiguration is:','opts'=>['Manual review only','Hardened defaults and configuration managed as code with checks','Trusting the framework','Hiding endpoints'],'a'=>1],
     ],
   ],
+  'defaultcreds' => [
+    'title'=>'Default credentials in use','owasp'=>'Web A07:2021 / Default credentials','surface'=>'web','stage'=>1,
+    'what'=>"The administrator account still uses a weak, unchanged default password, so it falls to a simple guess, no cracking or exploitation required.",
+    'impact'=>"Default and unchanged credentials are one of the easiest and most common ways in, attackers try them first. One guessed admin password is full administrative control of the portal.",
+    'fix'=>"Force a password change on first use, forbid default and weak passwords, enforce a strong policy and MFA on admin accounts, and remove or rename default accounts.",
+    'quiz'=>[
+      ['q'=>'Why are default credentials such a common breach cause?','opts'=>['They are encrypted','They are publicly known or easily guessed and often never changed','They are slow','They rotate automatically'],'a'=>1],
+      ['q'=>'The best control against default credentials is:','opts'=>['A longer username','Forcing a change on first use and forbidding weak/default passwords','Hiding the login page','A CAPTCHA'],'a'=>1],
+      ['q'=>'Admin accounts specifically should also have:','opts'=>['A shared password','MFA and a strong, unique password','A default of admin/admin','No password'],'a'=>1],
+    ],
+  ],
   ];
 }
 
@@ -93,5 +104,6 @@ function hints_more() {
     'apiresource'  => "The shipments endpoint takes a limit parameter. What if you ask for a million?",
     'apiflow'      => "There is a bulk order endpoint. Is anything stopping you from ordering 10000 at once?",
     'apimisconfig' => "The API index lists its endpoints. One is a debug/config endpoint that should never be in production.",
+    'defaultcreds'  => "The admin account's password was never changed from its weak default. Try the obvious: admin with a simple admin-ish password.",
   ];
 }

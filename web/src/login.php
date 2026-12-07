@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $chk = db()->prepare("SELECT id FROM users WHERE username = ? AND password = MD5(?)");
             $chk->execute([$u, $p]);
             if (!$chk->fetch()) { $_SESSION['sqli_flag'] = pf('sqli'); } // creds did not really match -> injection
+            if ($u === 'admin' && $p === 'admin12345') { $_SESSION['defaultcreds_flag'] = pf('defaultcreds'); } // default/unchanged admin password
             $_SESSION['uid']   = $row['id'];
             $_SESSION['uname'] = $row['username'];
             $_SESSION['role']  = $row['role'];

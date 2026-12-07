@@ -41,6 +41,7 @@ tshepo:123456789, lerato:letmein, admin:admin12345
 |----|-------|------------------------|
 | components | Web A06 Vulnerable/Outdated Components | `report.php?tpl={{ 7*7 }}` (SimpleTpl v1.0 SSTI via eval); flag on render |
 | authn | Web A07 Auth Failures | Brute-force the `driver` account (password = `password`, no lockout); flag on dashboard |
+| defaultcreds | Web A07 Default credentials | Log in as `admin` with the default password (`admin12345`); flag on dashboard |
 | logging | Web A09 Logging Failures | `robots.txt` leaks `/logs.php`, an exposed debug log that over-logs secrets; flag in the log |
 | apiauth | API2 Broken Authentication | `GET /api/v1/whoami?token=<token>` (token in URL); `flag` field |
 | apiresource | API4 Unrestricted Resource Consumption | `GET /api/v1/shipments?limit=1000000` (no cap); `flag` field |
