@@ -53,9 +53,9 @@ case "${1:-up}" in
       echo "Addresses detected on this VM:"
       i=1; for c in "${CANDS[@]}"; do echo "  $i) $c"; i=$((i+1)); done
       echo "  $i) Other (advanced: a cloud/NAT/forwarded address that is NOT on this VM)"
-      read -rp "Which should students use? [1]: " sel; sel="${sel:-1}"
+      read -rp "Which should players use? [1]: " sel; sel="${sel:-1}"
       if [ "$sel" = "$i" ]; then
-        read -rp "  Enter the IP/host students will use: " PUBLIC_HOST
+        read -rp "  Enter the IP/host players will use: " PUBLIC_HOST
         IS_DETECTED=0
         echo "  (note: $PUBLIC_HOST is not on this VM; only use it if a NAT/proxy routes to it)"
       else
@@ -82,14 +82,14 @@ case "${1:-up}" in
     PUB_C="$(reachable "http://${PUBLIC_HOST}:${CONSOLE_PORT}/index.php")"
     PUB_T="$(reachable "http://${PUBLIC_HOST}:${TARGET_PORT}/index.php")"
     echo "=============================================================="
-    echo " Give students this address: $PUBLIC_HOST"
+    echo " Give players this address: $PUBLIC_HOST"
     echo " Target (attack this):    http://$PUBLIC_HOST:$TARGET_PORT      [$PUB_T]"
     echo " Console (submit flags):  http://$PUBLIC_HOST:$CONSOLE_PORT      [$PUB_C]"
     echo " Rebonametlholofa (you):  http://$PUBLIC_HOST:$CONSOLE_PORT/rebonametlholofa.php"
     echo "=============================================================="
     if [ "${IS_DETECTED:-1}" = "0" ]; then
       echo " Note: $PUBLIC_HOST is a NAT/cloud address. This test runs from the VM and may not"
-      echo "       reflect what students see, verify from a student machine."
+      echo "       reflect what players see, verify from a player machine."
     fi
     if [ "$PUB_C" != "OK" ] || [ "$PUB_T" != "OK" ]; then
       echo " !! Not reachable at $PUBLIC_HOST from the VM (locally: console=$LOCAL_C)."

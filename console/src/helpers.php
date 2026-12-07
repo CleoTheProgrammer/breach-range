@@ -102,7 +102,7 @@ function leaderboard() {
 }
 
 // Instructor-controlled challenge visibility. Shared runtime state (one console
-// container), polled by students so a toggle reaches them within seconds.
+// container), polled by players so a toggle reaches them within seconds.
 function state_path() { return sys_get_temp_dir() . '/br_challenges_visible'; }
 function challenges_visible() {
     $p = state_path();

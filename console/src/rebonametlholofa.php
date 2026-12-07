@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/helpers.php';
-// Instructor-only. Students never see the leaderboard. Unlock with the instructor
+// Instructor-only. Players never see the leaderboard. Unlock with the instructor
 // password (set INSTRUCTOR_PASSWORD on the console service; change it from the default).
 if (!empty($_GET['lock'])) { unset($_SESSION['instructor']); header('Location: /rebonametlholofa.php'); exit; }
 if (empty($_SESSION['instructor'])) {
@@ -39,14 +39,14 @@ require_once __DIR__ . '/includes/header.php'; ?>
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div>
       <div style="color:#8aa0b4;font-size:12px;letter-spacing:2px;text-transform:uppercase">Challenge visibility</div>
-      <h3 style="margin:4px 0">Challenges are <?= $challenges_shown ? 'SHOWN' : 'HIDDEN' ?> to students</h3>
+      <h3 style="margin:4px 0">Challenges are <?= $challenges_shown ? 'SHOWN' : 'HIDDEN' ?> to players</h3>
     </div>
     <form method="post" style="margin-left:auto">
       <input type="hidden" name="set_vis" value="<?= $challenges_shown ? '0' : '1' ?>">
       <button class="btn" type="submit"><?= $challenges_shown ? 'Hide challenges' : 'Show challenges' ?></button>
     </form>
   </div>
-  <p style="color:#8aa0b4;font-size:13px;margin:8px 0 0">Students' pages update within a few seconds, no refresh needed.</p>
+  <p style="color:#8aa0b4;font-size:13px;margin:8px 0 0">Players' pages update within a few seconds, no refresh needed.</p>
 </div>
 <div class="panel">
   <div style="display:flex;align-items:center;gap:12px">
