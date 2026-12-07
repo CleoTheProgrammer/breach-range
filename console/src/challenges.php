@@ -30,8 +30,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
     </div>
   </div>
   <p style="font-size:13px;color:#8aa0b4;margin-top:14px">
-    Launch sets your player key on the target so your flags are personalised. For API calls, pass your key
-    as <code>?pk=<?= htmlspecialchars($P['player_key']) ?></code> or header <code>X-Player-Key</code>.
+    For API calls, pass your key, which is <code>?pk=<?= htmlspecialchars($P['player_key']) ?></code> or header <code>X-Player-Key</code>.
     Points: <b style="color:#f4a400"><?= points_for($P['id']) ?></b> &middot; a hint costs <?= HINT_COST ?>.
   </p>
 </div>

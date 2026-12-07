@@ -31,7 +31,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
   <h3 style="margin-top:0">Reaching the internal network</h3>
   <p style="line-height:1.6;color:#8aa0b4">These services are not exposed to you directly, they sit inside Kestrel's
      corporate network. Reach them from your foothold on the perimeter host (the webshell or reverse shell you planted in
-     Stage 1), resolving them by name. Pass your player key so flags are personalised to you.</p>
+     Stage 1), resolving them by name. Pass your player key with each request.</p>
   <pre style="background:#0c131b;color:#d6e6f2;padding:14px;border-radius:6px;overflow:auto"># from your shell on the portal host (www-data):
 curl -H "X-Player-Key: <?= htmlspecialchars($P['player_key']) ?>" http://intranet/
 curl -H "X-Player-Key: <?= htmlspecialchars($P['player_key']) ?>" "http://finance/?pw=&lt;looted-password&gt;"
