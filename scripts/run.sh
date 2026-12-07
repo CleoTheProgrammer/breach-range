@@ -42,6 +42,11 @@ case "${1:-up}" in
     TARGET_PORT="$(ask 'Target port'  8080 TARGET_PORT)"
     CONSOLE_PORT="$(ask 'Console port' 8081 CONSOLE_PORT)"
     PUBLIC_HOST="$(ask 'Public IP' "$DEF_IP" PUBLIC_HOST)"
+    if ! hostname -I 2>/dev/null | tr ' ' '
+' | grep -qx "$PUBLIC_HOST"; then
+      echo "  WARNING: $PUBLIC_HOST is not an address this VM holds. The services bind to all"
+      echo "           interfaces, reach them at one of the VM's real IPs: $(hostname -I 2>/dev/null)"
+    fi
     export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD TARGET_PORT CONSOLE_PORT PUBLIC_HOST
     docker compose up --build -d --remove-orphans
     echo
