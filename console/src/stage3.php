@@ -24,6 +24,9 @@ require_once __DIR__ . '/includes/header.php'; ?>
     <li>Steal the instance role's credentials via the metadata service</li>
     <li>Escalate IAM to full cloud administrator</li>
   </ul>
+  <?php if ($s3done): ?>
+    <p style="margin-top:14px"><a class="btn" href="/victory.php">Campaign complete &rarr;</a></p>
+  <?php endif; ?>
 </div>
 
 <div class="panel">

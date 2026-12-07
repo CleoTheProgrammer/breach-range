@@ -88,3 +88,6 @@ The AWS keys leaked by the Stage 2 secrets service open Kestrel's cloud account:
 
 Three stages now run end to end: perimeter web/API (Stage 1) -> internal network to domain admin
 (Stage 2) -> cloud account to admin (Stage 3).
+
+Capstone: clearing all three stages unlocks a "Campaign complete" victory screen (`victory.php`)
+with a final report (flags, quizzes, points, time) and a per-player completion certificate.

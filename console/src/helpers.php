@@ -62,6 +62,10 @@ function stage3_complete($pid) {
     return true;
 }
 
+function campaign_complete($pid) {
+    return stage1_complete($pid) && stage2_complete($pid) && stage3_complete($pid);
+}
+
 // Proof-of-clearance key: deterministic from the player's own flags.
 function completion_key($player) {
     $all = '';
