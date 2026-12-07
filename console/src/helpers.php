@@ -55,6 +55,13 @@ function stage2_complete($pid) {
     return true;
 }
 
+function stage3_complete($pid) {
+    $p = progress_for($pid); $need = array_keys(challenges_stage(3));
+    if (!$need) return false;
+    foreach ($need as $v) { if (empty($p[$v]['flag'])) return false; }
+    return true;
+}
+
 // Proof-of-clearance key: deterministic from the player's own flags.
 function completion_key($player) {
     $all = '';

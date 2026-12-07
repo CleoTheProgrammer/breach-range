@@ -78,3 +78,13 @@ with the looted credential, DOMAIN COMPROMISED). Six internal targets end to end
 
 Next for Stage 2 / beyond: host-level privilege escalation flavour, and a Stage 3 (cloud) built from
 the AWS keys the secrets service leaks.
+
+## Stage 3, "Cloud Cover" (built, vertical slice)
+The AWS keys leaked by the Stage 2 secrets service open Kestrel's cloud account:
+- **s3**: object storage looted with the leaked key (restricted backups, a world-readable bucket).
+- **metadata**: IMDSv1 hands over the instance role's temporary credentials (SSRF-to-metadata).
+- **iam**: a dangerous `AttachUserPolicy` permission escalates you to `AdministratorAccess`, full
+  cloud account takeover, the campaign's final boss.
+
+Three stages now run end to end: perimeter web/API (Stage 1) -> internal network to domain admin
+(Stage 2) -> cloud account to admin (Stage 3).

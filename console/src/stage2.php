@@ -21,6 +21,9 @@ require_once __DIR__ . '/includes/header.php'; ?>
   <ul style="line-height:1.7">
     <?php foreach ($b['objectives'] as $o): ?><li><?= htmlspecialchars($o) ?></li><?php endforeach; ?>
   </ul>
+  <?php if (stage2_complete($P['id'])): ?>
+    <p style="margin-top:14px"><a class="btn" href="/stage3.php">Stage 3 unlocked &rarr;</a></p>
+  <?php endif; ?>
 </div>
 
 <div class="panel">

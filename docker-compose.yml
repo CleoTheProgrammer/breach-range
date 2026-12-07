@@ -17,7 +17,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [range, corp]
+    networks: [range, corp, cloud]
 
   console:
     build: ./console
@@ -122,8 +122,43 @@ services:
       FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
     networks: [corp]
 
+  s3:
+    image: php:8.2-cli
+    container_name: cloud_s3
+    command: php -S 0.0.0.0:80 -t /app
+    volumes:
+      - ./stage3/s3:/app:ro
+    environment:
+      TZ: "Africa/Johannesburg"
+      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    networks: [cloud]
+
+  metadata:
+    image: php:8.2-cli
+    container_name: cloud_metadata
+    command: php -S 0.0.0.0:80 /app/index.php
+    volumes:
+      - ./stage3/metadata:/app:ro
+    environment:
+      TZ: "Africa/Johannesburg"
+      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    networks: [cloud]
+
+  iam:
+    image: php:8.2-cli
+    container_name: cloud_iam
+    command: php -S 0.0.0.0:80 -t /app
+    volumes:
+      - ./stage3/iam:/app:ro
+    environment:
+      TZ: "Africa/Johannesburg"
+      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    networks: [cloud]
+
 networks:
   range:
     driver: bridge
   corp:
+    driver: bridge
+  cloud:
     driver: bridge

