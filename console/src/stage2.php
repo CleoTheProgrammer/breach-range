@@ -32,6 +32,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
 curl -H "X-Player-Key: <?= htmlspecialchars($P['player_key']) ?>" http://intranet/
 curl -H "X-Player-Key: <?= htmlspecialchars($P['player_key']) ?>" "http://finance/?pw=&lt;looted-password&gt;"
 curl -H "X-Player-Key: <?= htmlspecialchars($P['player_key']) ?>" "http://secrets/?debug=1"</pre>
+  <p style="line-height:1.6;color:#8aa0b4;margin-top:12px">Each host names the next. Enumerate deeper from there: the internal <b>database</b>, the ops <b>jumpbox</b>, and finally the domain controller <b>dc</b>, the campaign's crown jewel.</p>
 </div>
 
 <div class="panel">

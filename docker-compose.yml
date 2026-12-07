@@ -89,6 +89,39 @@ services:
       FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
     networks: [corp]
 
+  database:
+    image: php:8.2-cli
+    container_name: corp_database
+    command: php -S 0.0.0.0:80 -t /app
+    volumes:
+      - ./stage2/database:/app:ro
+    environment:
+      TZ: "Africa/Johannesburg"
+      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    networks: [corp]
+
+  jumpbox:
+    image: php:8.2-cli
+    container_name: corp_jumpbox
+    command: php -S 0.0.0.0:80 -t /app
+    volumes:
+      - ./stage2/jumpbox:/app:ro
+    environment:
+      TZ: "Africa/Johannesburg"
+      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    networks: [corp]
+
+  dc:
+    image: php:8.2-cli
+    container_name: corp_dc
+    command: php -S 0.0.0.0:80 -t /app
+    volumes:
+      - ./stage2/dc:/app:ro
+    environment:
+      TZ: "Africa/Johannesburg"
+      FLAG_PEPPER: "kestrel-stage1-pepper-change-me"
+    networks: [corp]
+
 networks:
   range:
     driver: bridge

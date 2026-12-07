@@ -72,5 +72,9 @@ Three internal services, reachable only from your foothold (a true pivot, nothin
 - **secrets**: a deploy/config service whose debug endpoint leaks cloud keys (flag `s2_secrets`), the
   hook into a future Stage 3 (cloud).
 
-Next for Stage 2: more internal targets (a real DB service, a jump box, the domain controller as the
-final boss), and host-level privilege escalation.
+The chain now runs to its finale: **database** (credential chaining, loot the domain admin service
+account) -> **jumpbox** (command injection on a trusted pivot) -> **dc** (domain controller takeover
+with the looted credential, DOMAIN COMPROMISED). Six internal targets end to end.
+
+Next for Stage 2 / beyond: host-level privilege escalation flavour, and a Stage 3 (cloud) built from
+the AWS keys the secrets service leaks.
