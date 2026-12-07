@@ -35,7 +35,7 @@ if ($p) {
     // Otherwise the name is taken: block it and suggest a free one, let them retry.
     $suggestion = suggest_handle($handle);
     $_SESSION['suggested_handle'] = $suggestion;
-    $_SESSION['flash'] = ['err', 'You cannot use this username, it is already taken. Try "' . $suggestion . '", or choose another.'];
+    $_SESSION['flash'] = ['err', 'Username unavailable. Try "' . $suggestion . '", or choose another username.'];
     audit('handle_blocked', 'tried=' . $handle, null, $handle);
     header('Location: /index.php'); exit;
 }
