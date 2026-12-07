@@ -56,7 +56,7 @@ git clone git@gitlab.com:<you>/breach-range.git && cd breach-range && docker com
   event, so flags are specific to your deployment.
 - The payloads/ webshell and reverse shell may be flagged by antivirus on a Windows checkout, that
   is a false positive on intentional lab tooling; they are fine on the Linux VM.
-- Instructor answer key: docs/VULN-MAP.md. Narrative + design: docs/STORYLINE.md.
+- Instructor answer key: `ANSWERS.md` (local only, gitignored, not in the repo). Narrative + design: docs/STORYLINE.md.
 
 ## Layout
 ```
@@ -64,7 +64,7 @@ web/       the target (PHP + Apache portal and API)
 console/   the scoring + learning platform (secure PHP app)
 db/        00-init.sql (target, scoped users) + 10-console.sql (platform schema)
 payloads/  webshell + reverse shell you upload during the RCE challenge
-docs/      STORYLINE.md, VULN-MAP.md
+docs/      STORYLINE.md (VULN-MAP removed; answers are in local ANSWERS.md)
 scripts/   run.sh helper
 docker-compose.yml, .gitlab-ci.yml
 ```
