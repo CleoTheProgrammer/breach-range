@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Breach Range helper. Usage: ./scripts/run.sh [up|down|test]
-# `up` generates machine secrets into .env, auto-detects the VM's real IP(s) (you
-# cannot enter an address the VM does not hold), prompts for the instructor password
-# and ports, brings the stack up, then tests that it is actually reachable.
+# `up` generates machine secrets into .env, detects the VM's real IP(s) and lets you
+# pick from them (with an advanced override for cloud/NAT), prompts for the instructor
+# password and ports, brings the stack up, then tests that it is actually reachable.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,9 +16,10 @@ ensure_secret() {       # $1=env var name; write a strong random value to .env i
   fi
 }
 
-detect_ips() {          # the VM's real, routable IPv4 addresses (no loopback, no docker bridges)
+detect_ips() {          # the VM's real, routable IPv4 addresses (no loopback / virtual bridges)
   if command -v ip >/dev/null 2>&1; then
-    ip -4 -o addr show scope global 2>/dev/null | awk '$2 !~ /^(docker|br-|veth|lo)/ {split($4,a,"/"); print a[1]}'
+    ip -4 -o addr show scope global 2>/dev/null \
+      | awk '$2 !~ /^(docker|br-|veth|lo|virbr|vmnet|vboxnet|tun|tap|wg|tailscale|zt|cni|flannel|kube|cali)/ {split($4,a,"/"); print a[1]}'
   else
     hostname -I 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | grep -v '^127\.'
   fi
@@ -42,25 +43,26 @@ case "${1:-up}" in
   up)
     for v in PEPPER_S1 PEPPER_S2 PEPPER_S3 AUDIT_SECRET CONSOLEDB_ROOT CONSOLEDB_PASS; do ensure_secret "$v"; done
 
-    # --- choose the public IP from the VM's real addresses only -------------
+    # --- choose the public IP: detected addresses by default, advanced override -
     mapfile -t CANDS < <(detect_ips)
     [ "${#CANDS[@]}" -gt 0 ] || CANDS=("127.0.0.1")
-    if [ -n "${PUBLIC_HOST:-}" ] && ! printf '%s\n' "${CANDS[@]}" | grep -qx "$PUBLIC_HOST"; then
-      echo "  PUBLIC_HOST=$PUBLIC_HOST is not an address this VM holds; ignoring it."
-      PUBLIC_HOST=""
-    fi
-    if [ -z "${PUBLIC_HOST:-}" ]; then
-      if [ "${#CANDS[@]}" -eq 1 ]; then
-        PUBLIC_HOST="${CANDS[0]}"
-        echo "Detected VM IP: $PUBLIC_HOST"
-      elif [ -t 0 ]; then
-        echo "This VM has several addresses. Which should students use?"
-        i=1; for c in "${CANDS[@]}"; do echo "  $i) $c"; i=$((i+1)); done
-        read -rp "Choose [1]: " sel; sel="${sel:-1}"
-        PUBLIC_HOST="${CANDS[$((sel-1))]:-${CANDS[0]}}"
+    IS_DETECTED=1
+    if [ -n "${PUBLIC_HOST:-}" ]; then
+      printf '%s\n' "${CANDS[@]}" | grep -qx "$PUBLIC_HOST" || IS_DETECTED=0
+    elif [ -t 0 ]; then
+      echo "Addresses detected on this VM:"
+      i=1; for c in "${CANDS[@]}"; do echo "  $i) $c"; i=$((i+1)); done
+      echo "  $i) Other (advanced: a cloud/NAT/forwarded address that is NOT on this VM)"
+      read -rp "Which should students use? [1]: " sel; sel="${sel:-1}"
+      if [ "$sel" = "$i" ]; then
+        read -rp "  Enter the IP/host students will use: " PUBLIC_HOST
+        IS_DETECTED=0
+        echo "  (note: $PUBLIC_HOST is not on this VM; only use it if a NAT/proxy routes to it)"
       else
-        PUBLIC_HOST="${CANDS[0]}"
+        PUBLIC_HOST="${CANDS[$((sel-1))]:-${CANDS[0]}}"
       fi
+    else
+      PUBLIC_HOST="${CANDS[0]}"
     fi
 
     INSTRUCTOR_PASSWORD="$(ask_secret 'Instructor password for the Rebonametlholofa (leaderboard) page' INSTRUCTOR_PASSWORD)"
@@ -73,30 +75,32 @@ case "${1:-up}" in
     export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD TARGET_PORT CONSOLE_PORT PUBLIC_HOST
     docker compose up --build -d --remove-orphans
 
-    # --- reachability test --------------------------------------------------
+    # --- reachability test (from this VM) -----------------------------------
     echo; echo "Waiting for services to answer..."
     for i in $(seq 1 30); do curl -fsS --max-time 2 "http://127.0.0.1:${CONSOLE_PORT}/index.php" >/dev/null 2>&1 && break || sleep 2; done
     LOCAL_C="$(reachable "http://127.0.0.1:${CONSOLE_PORT}/index.php")"
     PUB_C="$(reachable "http://${PUBLIC_HOST}:${CONSOLE_PORT}/index.php")"
     PUB_T="$(reachable "http://${PUBLIC_HOST}:${TARGET_PORT}/index.php")"
     echo "=============================================================="
-    echo " Give students this IP:   $PUBLIC_HOST"
+    echo " Give students this address: $PUBLIC_HOST"
     echo " Target (attack this):    http://$PUBLIC_HOST:$TARGET_PORT      [$PUB_T]"
     echo " Console (submit flags):  http://$PUBLIC_HOST:$CONSOLE_PORT      [$PUB_C]"
     echo " Rebonametlholofa (you):  http://$PUBLIC_HOST:$CONSOLE_PORT/rebonametlholofa.php"
-    echo " They nmap $PUBLIC_HOST and find ports $TARGET_PORT and $CONSOLE_PORT."
     echo "=============================================================="
+    if [ "${IS_DETECTED:-1}" = "0" ]; then
+      echo " Note: $PUBLIC_HOST is a NAT/cloud address. This test runs from the VM and may not"
+      echo "       reflect what students see, verify from a student machine."
+    fi
     if [ "$PUB_C" != "OK" ] || [ "$PUB_T" != "OK" ]; then
-      echo " !! Not reachable at $PUBLIC_HOST (locally: console=$LOCAL_C)."
+      echo " !! Not reachable at $PUBLIC_HOST from the VM (locally: console=$LOCAL_C)."
       if [ "$LOCAL_C" = "OK" ]; then
         echo "    The app is up but $PUBLIC_HOST is blocked. Likely a firewall:"
         echo "      sudo ufw allow ${TARGET_PORT}/tcp && sudo ufw allow ${CONSOLE_PORT}/tcp"
-        echo "    Or you are browsing from another host that cannot route to $PUBLIC_HOST."
       else
-        echo "    The app did not answer locally either, check: docker compose ps / logs."
+        echo "    The app did not answer locally either, check: docker compose ps / docker compose logs."
       fi
     else
-      echo " Reachable and working. Hand out $PUBLIC_HOST."
+      echo " Reachable and working from the VM. Hand out $PUBLIC_HOST."
     fi
     echo " Reminder: run this only on an isolated lab/classroom network."
     ;;
