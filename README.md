@@ -37,6 +37,11 @@ TARGET_PORT=8080 CONSOLE_PORT=8081 docker compose up --build -d
 Console is the console port (start here), target is the target port, both on 127.0.0.1.
 Tear down and wipe data: `docker compose down -v`.
 
+**Data & clean start:** databases persist across `up` on the same machine (progress is kept).
+A brand-new machine always starts clean (volumes are per-machine). For a clean start on the same
+machine, `./scripts/run.sh reset` wipes all players, progress, scores and the audit log, then brings
+up a fresh instance.
+
 Target seed logins (for the scenario): tshepo:123456789, lerato:letmein, admin:admin12345.
 
 ## Workflow: GitLab + Ubuntu VM

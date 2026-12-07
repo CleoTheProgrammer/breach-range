@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# Breach Range helper. Usage: ./scripts/run.sh [up|down|test]
+# Breach Range helper. Usage: ./scripts/run.sh [up|down|reset|test]
+#   up    bring the stack up (data PERSISTS across restarts on this machine).
+#   reset wipe all databases (players, progress, scores, audit) for a clean start.
+#   down  stop and remove the stack and its data.
+# A brand-new machine always starts clean (volumes are per-machine).
 # `up` generates machine secrets into .env, detects the VM's real IP(s) and lets you
 # pick from them (with an advanced override for cloud/NAT), prompts for the instructor
 # password and ports, brings the stack up, then tests that it is actually reachable.
@@ -115,5 +119,13 @@ case "${1:-up}" in
     echo "[*] Legacy v0 API responds:"; curl -fsS "$TARGET/api/v0/" | grep -o '"flag":' && echo "  (flag field present)"
     echo "Smoke test done. Play from the console."
     ;;
-  *) echo "usage: $0 [up|down|test]"; exit 1 ;;
+  reset)
+    echo "This WIPES all players, progress, scores and the audit log (both databases)."
+    read -rp "Type 'yes' for a clean start: " c
+    [ "$c" = "yes" ] || { echo "Aborted, nothing changed."; exit 0; }
+    docker compose down -v --remove-orphans
+    echo "Databases wiped. Bringing up a fresh instance..."
+    bash "$0" up
+    ;;
+  *) echo "usage: $0 [up|down|reset|test]"; exit 1 ;;
 esac
