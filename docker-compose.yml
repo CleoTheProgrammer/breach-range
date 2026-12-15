@@ -55,7 +55,7 @@ services:
       DB_NAME: console
       DB_USER: console_app
       DB_PASS: "${CONSOLEDB_PASS:-console-strong-pw}"
-      TARGET_URL: "http://${PUBLIC_HOST:-127.0.0.1}:${TARGET_PORT:-8080}"
+      TARGET_PORT: "${TARGET_PORT:-8080}"
       PEPPER_S1: "${PEPPER_S1:-INSECURE-change-me-run-scripts-run.sh}"
       PEPPER_S2: "${PEPPER_S2:-INSECURE-change-me-run-scripts-run.sh}"
       PEPPER_S3: "${PEPPER_S3:-INSECURE-change-me-run-scripts-run.sh}"
