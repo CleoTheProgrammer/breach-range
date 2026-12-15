@@ -102,6 +102,23 @@ function leaderboard() {
     return $rows;
 }
 
+// Which player a flag was generated for (matches it against every player's key).
+// Returns ['handle'=>..., 'vuln'=>...] or null. Used by the instructor to spot shared flags.
+function flag_owner($flag) {
+    $flag = trim((string)$flag);
+    if ($flag === '') return null;
+    $players = db()->query("SELECT handle, player_key FROM players")->fetchAll(PDO::FETCH_ASSOC);
+    $vulns = array_keys(challenges());
+    foreach ($players as $pl) {
+        foreach ($vulns as $vuln) {
+            if (hash_equals(cflag($pl['player_key'], $vuln), $flag)) {
+                return ['handle' => $pl['handle'], 'vuln' => $vuln];
+            }
+        }
+    }
+    return null;
+}
+
 // Instructor-controlled challenge visibility. Shared runtime state (one console
 // container), polled by players so a toggle reaches them within seconds.
 function state_path() { return sys_get_temp_dir() . '/br_challenges_visible'; }

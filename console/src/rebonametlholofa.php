@@ -53,6 +53,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['player_action'])) {
     }
     header('Location: /rebonametlholofa.php'); exit;
 }
+$lookup_q = ''; $lookup_res = null; $lookup_done = false;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lookup_flag'])) {
+    $lookup_q = trim((string)$_POST['lookup_flag']);
+    $lookup_done = true;
+    $lookup_res = flag_owner($lookup_q);
+    audit('instructor_flag_lookup', 'q=' . substr($lookup_q, 0, 60) . ' -> ' . ($lookup_res['handle'] ?? 'no match'), null, 'INSTRUCTOR');
+}
 $challenges_shown = challenges_visible();
 $rows = leaderboard();
 $total = count(challenges()) * (PTS_FLAG + PTS_QUIZ);
@@ -69,6 +76,22 @@ require_once __DIR__ . '/includes/header.php'; ?>
     </form>
   </div>
   <p style="color:#8aa0b4;font-size:13px;margin:8px 0 0">Players' pages update within a few seconds, no refresh needed.</p>
+</div>
+
+<div class="panel">
+  <h3 style="margin-top:0">Flag owner lookup</h3>
+  <p style="color:#8aa0b4;font-size:13px">Paste a flag to see which player it was generated for, useful for spotting a shared flag (someone submitting a flag that is not theirs).</p>
+  <form method="post" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input name="lookup_flag" placeholder="FLAG{...}" value="<?= htmlspecialchars($lookup_q) ?>" style="flex:1;min-width:260px;margin:0" required>
+    <button class="btn" type="submit">Look up</button>
+  </form>
+  <?php if ($lookup_done): ?>
+    <?php if ($lookup_res): ?>
+      <div class="flash ok" style="margin-top:12px">That flag belongs to <b><?= htmlspecialchars($lookup_res['handle']) ?></b> (challenge <code><?= htmlspecialchars($lookup_res['vuln']) ?></code>). If a different player submitted it, they got it from <b><?= htmlspecialchars($lookup_res['handle']) ?></b>.</div>
+    <?php else: ?>
+      <div class="flash err" style="margin-top:12px">No match, that is not any current player's flag (wrong/garbled flag, or that player was deleted).</div>
+    <?php endif; ?>
+  <?php endif; ?>
 </div>
 <div class="panel">
   <div style="display:flex;align-items:center;gap:12px">
