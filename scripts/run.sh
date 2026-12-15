@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Breach Range helper. Usage: ./scripts/run.sh [up|down|reset|test]
-#   up    bring the stack up (data PERSISTS across restarts on this machine).
-#   reset wipe all databases (players, progress, scores, audit) for a clean start.
-#   down  stop and remove the stack and its data.
+# Breach Range helper. Usage: ./scripts/run.sh [up|update|down|reset|test]
+#   up     first-time / full setup (prompts for ports, IP, instructor password).
+#   update apply code changes in place, keeps ALL data and settings, minimal downtime.
+#   reset  wipe all databases (players, progress, scores, audit) for a clean start.
+#   down   stop and remove the stack and its data.
 # A brand-new machine always starts clean (volumes are per-machine).
 # `up` generates machine secrets into .env, detects the VM's real IP(s) and lets you
 # pick from them (with an advanced override for cloud/NAT), prompts for the instructor
@@ -18,6 +19,12 @@ ensure_secret() {       # $1=env var name; write a strong random value to .env i
     printf '%s=%s\n' "$var" "$(gen)" >> .env
     echo "  (generated $var into .env)"
   fi
+}
+
+set_env() {             # $1=KEY $2=VALUE; upsert into .env so settings persist
+  local k="$1" v="$2"; touch .env
+  { grep -v "^${k}=" .env 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } > .env.tmp
+  mv .env.tmp .env
 }
 
 detect_ips() {          # the VM's real, routable IPv4 addresses (no loopback / virtual bridges)
@@ -71,12 +78,16 @@ case "${1:-up}" in
 
     INSTRUCTOR_PASSWORD="$(ask_secret 'Instructor password for the Rebonametlholofa (leaderboard) page' INSTRUCTOR_PASSWORD)"
     if [ -z "$INSTRUCTOR_PASSWORD" ]; then
-      INSTRUCTOR_PASSWORD='change-me-instructor'
-      echo "  (no password entered, using the default 'change-me-instructor', change it next time)"
+      INSTRUCTOR_PASSWORD="$(grep '^INSTRUCTOR_PASSWORD=' .env 2>/dev/null | head -1 | cut -d= -f2-)"
+      if [ -n "$INSTRUCTOR_PASSWORD" ]; then echo "  (keeping the saved instructor password)"
+      else INSTRUCTOR_PASSWORD='change-me-instructor'; echo "  (using default; change it next time)"; fi
     fi
     TARGET_PORT="$(ask 'Target port'  8080 TARGET_PORT)"
     CONSOLE_PORT="$(ask 'Console port' 8081 CONSOLE_PORT)"
     export BIND_HOST="${BIND_HOST:-0.0.0.0}" INSTRUCTOR_PASSWORD TARGET_PORT CONSOLE_PORT PUBLIC_HOST
+    # persist so `update` (and plain docker compose) reuse these with no prompting
+    set_env BIND_HOST "$BIND_HOST"; set_env TARGET_PORT "$TARGET_PORT"; set_env CONSOLE_PORT "$CONSOLE_PORT"
+    set_env PUBLIC_HOST "$PUBLIC_HOST"; set_env INSTRUCTOR_PASSWORD "$INSTRUCTOR_PASSWORD"
     docker compose up --build -d --remove-orphans
 
     # --- reachability test: wait for BOTH services to finish booting ---------
@@ -137,5 +148,12 @@ case "${1:-up}" in
     echo "Databases wiped. Bringing up a fresh instance..."
     bash "$0" up
     ;;
-  *) echo "usage: $0 [up|down|reset|test]"; exit 1 ;;
+  update)
+    echo "Updating in place: rebuilding changed services, keeping all data and settings."
+    echo "(Progress lives in the database volumes and is NOT touched. Only changed web"
+    echo " containers restart for a few seconds; the databases stay up.)"
+    docker compose up -d --build --remove-orphans
+    echo "Update complete. Everyone's progress is intact."
+    ;;
+  *) echo "usage: $0 [up|update|down|reset|test]"; exit 1 ;;
 esac

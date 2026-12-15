@@ -102,7 +102,8 @@ and a network adapter that gives the VM a reachable IP (bridged or host-only in 
 
 | Command | What it does |
 |---------|--------------|
-| `./scripts/run.sh up` | Build and start everything. Data **persists** across restarts on this machine. |
+| `./scripts/run.sh up` | First-time / full setup. Prompts for ports, IP, instructor password. Data **persists** across restarts. |
+| `./scripts/run.sh update` | **Update live:** apply new code while it's running, keeping everyone's progress and your settings, only changed web services blip for a few seconds. |
 | `./scripts/run.sh reset` | **Clean start:** wipe all players, progress, scores and audit, then start fresh (asks you to confirm). |
 | `./scripts/run.sh down` | Stop and remove the whole stack and its data. |
 | `./scripts/run.sh test` | Quick smoke test that the services answer. |
@@ -110,6 +111,14 @@ and a network adapter that gives the VM a reachable IP (bridged or host-only in 
 **Clean start, quick guide:**
 - On a **brand-new machine** it is clean automatically (data is per-machine).
 - On the **same machine**, run `./scripts/run.sh reset` when you want a fresh board.
+
+**Updating while people are playing:** pull the new code and apply it in place, progress is kept
+(it lives in the database volumes, which are never touched) and only the changed web containers
+restart for a few seconds; internal services update with no downtime:
+```bash
+git pull && ./scripts/run.sh update
+```
+Only `reset` and `down` remove data, so never run those mid-event.
 
 The first `up` generates strong secrets into a local `.env` (gitignored); keep that file private.
 Change the instructor password from its default before hosting.
