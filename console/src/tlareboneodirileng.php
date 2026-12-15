@@ -21,15 +21,23 @@ require_once __DIR__ . '/includes/header.php'; ?>
       &nbsp;Chain breaks at entry #<?= htmlspecialchars((string)$verify['bad']) ?>. Everything from there on cannot be trusted.
     <?php endif; ?>
   </p>
+  <p style="color:#8aa0b4;font-size:12px;margin-top:-4px">On a <code>flag_reject</code> row, <b>Operator</b> is who submitted the flag; the detail also shows who the flag <b>belongs to</b>, the two sides of a shared flag.</p>
   <table>
     <tr><th>#</th><th>Time</th><th>Operator</th><th>Action</th><th>Detail</th><th>IP</th><th>Hash</th></tr>
-    <?php foreach ($rows as $r): ?>
+    <?php foreach ($rows as $r):
+      $owner_note = '';
+      if (in_array($r['action'], ['flag_reject', 'flag_blocked'], true)
+          && preg_match('/FLAG\{[a-z0-9_]+_[0-9a-f]{12}\}/', (string)$r['detail'], $m)) {
+          $own = flag_owner($m[0]);
+          if ($own) { $owner_note = $own['handle']; }
+      }
+    ?>
       <tr>
         <td><?= (int)$r['id'] ?></td>
         <td style="color:#8aa0b4;font-size:12px"><?= htmlspecialchars($r['ts']) ?></td>
         <td><?= htmlspecialchars((string)$r['handle']) ?></td>
         <td><?= htmlspecialchars((string)$r['action']) ?></td>
-        <td style="color:#8aa0b4"><?= htmlspecialchars((string)$r['detail']) ?></td>
+        <td style="color:#8aa0b4"><?= htmlspecialchars((string)$r['detail']) ?><?php if ($owner_note): ?> <span style="color:#f4a400">&rarr; belongs to <?= htmlspecialchars($owner_note) ?></span><?php endif; ?></td>
         <td style="color:#8aa0b4;font-size:12px"><?= htmlspecialchars((string)$r['ip']) ?></td>
         <td style="color:#55697c;font-size:11px" title="<?= htmlspecialchars((string)$r['row_hash']) ?>"><?= substr((string)$r['row_hash'], 0, 12) ?></td>
       </tr>
