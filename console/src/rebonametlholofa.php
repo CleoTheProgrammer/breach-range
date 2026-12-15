@@ -31,6 +31,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['set_vis'])) {
     audit('visibility', 'set=' . ($_POST['set_vis'] === '1' ? 'show' : 'hide'), null, 'INSTRUCTOR');
     header('Location: /rebonametlholofa.php'); exit;
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['player_action'])) {
+    $pid = (int)($_POST['pid'] ?? 0);
+    $h = db()->prepare("SELECT handle FROM players WHERE id = ?"); $h->execute([$pid]); $ph = $h->fetchColumn();
+    if ($pid && $ph !== false) {
+        if ($_POST['player_action'] === 'delete') {
+            db()->prepare("DELETE FROM progress WHERE player_id = ?")->execute([$pid]);
+            db()->prepare("DELETE FROM players WHERE id = ?")->execute([$pid]);
+            audit('instructor_delete_player', 'handle=' . $ph, null, 'INSTRUCTOR');
+            $_SESSION['flash'] = ['ok', 'Deleted ' . $ph . ' and their progress.'];
+        } elseif ($_POST['player_action'] === 'resetpw') {
+            $np = (string)($_POST['newpass'] ?? '');
+            if ($np !== '') {
+                db()->prepare("UPDATE players SET pass_hash = ? WHERE id = ?")->execute([password_hash($np, PASSWORD_DEFAULT), $pid]);
+                audit('instructor_reset_pw', 'handle=' . $ph, null, 'INSTRUCTOR');
+                $_SESSION['flash'] = ['ok', 'Passphrase reset for ' . $ph . '. Give it to them to sign back in.'];
+            } else {
+                $_SESSION['flash'] = ['err', 'Enter a new passphrase first.'];
+            }
+        }
+    }
+    header('Location: /rebonametlholofa.php'); exit;
+}
 $challenges_shown = challenges_visible();
 $rows = leaderboard();
 $total = count(challenges()) * (PTS_FLAG + PTS_QUIZ);
@@ -55,7 +77,7 @@ require_once __DIR__ . '/includes/header.php'; ?>
   </div>
   <p style="color:#8aa0b4;font-size:13px">Instructor view. Ranked by flags captured; ties go to whoever got there first (time). Top 3 are the podium. <?= count(challenges()) ?> flags in total.</p>
   <table>
-    <tr><th>#</th><th>Operator</th><th>Flags</th><th>Points</th><th>Last solve</th><th>Stage 1</th></tr>
+    <tr><th>#</th><th>Operator</th><th>Flags</th><th>Points</th><th>Last solve</th><th>Stage 1</th><th>Manage</th></tr>
     <?php foreach ($rows as $i => $r): ?>
       <tr style="<?= $i < 3 ? 'background:rgba(244,164,0,.08)' : '' ?>">
         <td><?php if ($i < 3): ?><b style="color:#f4a400"><?= $i+1 ?></b><?php else: ?><?= $i+1 ?><?php endif; ?></td>
@@ -64,9 +86,22 @@ require_once __DIR__ . '/includes/header.php'; ?>
         <td><?= $r['points'] ?></td>
         <td style="color:#8aa0b4;font-size:13px"><?= $r['last'] !== '' ? htmlspecialchars($r['last']) : '-' ?></td>
         <td><?php if ($r['cleared']): ?><span class="pill done">cleared</span><?php else: ?><span class="pill todo">in progress</span><?php endif; ?></td>
+        <td style="white-space:nowrap">
+          <form method="post" style="display:inline;margin:0">
+            <input type="hidden" name="player_action" value="resetpw">
+            <input type="hidden" name="pid" value="<?= $r['id'] ?>">
+            <input name="newpass" placeholder="new pass" style="width:86px;margin:0;padding:4px;font-size:12px">
+            <button class="btn ghost" style="padding:4px 8px;font-size:12px" type="submit">reset</button>
+          </form>
+          <form method="post" style="display:inline;margin:0" onsubmit="return confirm('Delete <?= htmlspecialchars($r['handle'], ENT_QUOTES) ?> and all their progress? This cannot be undone.')">
+            <input type="hidden" name="player_action" value="delete">
+            <input type="hidden" name="pid" value="<?= $r['id'] ?>">
+            <button class="btn ghost" style="padding:4px 8px;font-size:12px;color:#ff6b6b;border-color:#ff6b6b" type="submit">delete</button>
+          </form>
+        </td>
       </tr>
     <?php endforeach; ?>
-    <?php if (!$rows): ?><tr><td colspan="6" style="color:#8aa0b4">No operators enlisted yet.</td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="7" style="color:#8aa0b4">No operators enlisted yet.</td></tr><?php endif; ?>
   </table>
 </div>
 <?php require_once __DIR__ . '/includes/footer.php';

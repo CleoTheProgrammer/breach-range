@@ -83,6 +83,7 @@ function leaderboard() {
         $lt->execute([$pl['id']]);
         $last = $lt->fetchColumn();
         $rows[] = [
+            'id'      => (int)$pl['id'],
             'handle'  => $pl['handle'],
             'flags'   => $flags,
             'points'  => points_for($pl['id']),
