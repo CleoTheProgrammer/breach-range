@@ -18,6 +18,10 @@
     header.bar nav { margin-left:auto; display:flex; gap:18px; font-size:14px; }
     header.bar nav a { color:var(--dim); } header.bar nav a:hover { color:var(--ink); }
     .wrap { max-width:1000px; margin:28px auto; padding:0 20px; }
+    .wrap.wide { max-width:1280px; }
+    .table-scroll { overflow-x:auto; margin:0 -4px; }
+    .table-scroll table { min-width:720px; }
+    tr:hover td { background:rgba(255,255,255,.02); }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:22px; margin-bottom:20px; }
     .btn { background:var(--amber); color:#070b10; border:none; padding:11px 22px; border-radius:6px; cursor:pointer; font-size:15px; font-weight:700; }
     .btn.ghost { background:transparent; color:var(--amber); border:1px solid var(--amber); }
@@ -25,7 +29,10 @@
     label { font-size:13px; color:var(--dim); font-weight:600; }
     table { width:100%; border-collapse:collapse; }
     th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:14px; }
-    th { color:var(--dim); font-weight:600; }
+    th { color:var(--dim); font-weight:600; white-space:nowrap; }
+    td.nowrap, th.nowrap { white-space:nowrap; }
+    td.wrapany { word-break:break-word; }
+    td.mono { font-family:'Cascadia Code',Consolas,monospace; }
     .pill { font-size:11px; padding:2px 9px; border-radius:20px; font-weight:700; }
     .pill.todo { background:#2a2130; color:var(--dim); }
     .pill.flag { background:rgba(244,164,0,.15); color:var(--amber); }
@@ -52,7 +59,7 @@
     <?php endif; ?>
   </nav>
 </header>
-<div class="wrap">
+<div class="wrap <?= (!empty($wrap_wide) ? 'wide' : '') ?>">
 <?php if (!empty($_SESSION['flash'])): $f=$_SESSION['flash']; unset($_SESSION['flash']); ?>
   <div class="flash <?= $f[0] ?>"><?= htmlspecialchars($f[1]) ?></div>
 <?php endif; ?>

@@ -7,6 +7,7 @@ if (empty($_SESSION['instructor'])) {
 }
 $verify = audit_verify();
 $rows = db()->query("SELECT * FROM audit ORDER BY id DESC LIMIT 500")->fetchAll(PDO::FETCH_ASSOC);
+$wrap_wide = true;
 require_once __DIR__ . '/includes/header.php'; ?>
 <div class="panel">
   <div style="display:flex;align-items:center;gap:12px">
@@ -22,8 +23,9 @@ require_once __DIR__ . '/includes/header.php'; ?>
     <?php endif; ?>
   </p>
   <p style="color:#8aa0b4;font-size:12px;margin-top:-4px">On a <code>flag_reject</code> row, <b>Operator</b> is who submitted the flag; the detail also shows who the flag <b>belongs to</b>, the two sides of a shared flag.</p>
+  <div class="table-scroll">
   <table>
-    <tr><th>#</th><th>Time</th><th>Operator</th><th>Action</th><th>Detail</th><th>IP</th><th>Hash</th></tr>
+    <tr><th class="nowrap">#</th><th class="nowrap">Time</th><th>Operator</th><th>Action</th><th>Detail</th><th class="nowrap">IP</th><th class="nowrap">Hash</th></tr>
     <?php foreach ($rows as $r):
       $owner_note = '';
       if (in_array($r['action'], ['flag_reject', 'flag_blocked'], true)
@@ -34,15 +36,16 @@ require_once __DIR__ . '/includes/header.php'; ?>
     ?>
       <tr>
         <td><?= (int)$r['id'] ?></td>
-        <td style="color:#8aa0b4;font-size:12px"><?= htmlspecialchars($r['ts']) ?></td>
+        <td class="nowrap" style="color:#8aa0b4;font-size:12px"><?= htmlspecialchars($r['ts']) ?></td>
         <td><?= htmlspecialchars((string)$r['handle']) ?></td>
         <td><?= htmlspecialchars((string)$r['action']) ?></td>
-        <td style="color:#8aa0b4"><?= htmlspecialchars((string)$r['detail']) ?><?php if ($owner_note): ?> <span style="color:#f4a400">&rarr; belongs to <?= htmlspecialchars($owner_note) ?></span><?php endif; ?></td>
-        <td style="color:#8aa0b4;font-size:12px"><?= htmlspecialchars((string)$r['ip']) ?></td>
-        <td style="color:#55697c;font-size:11px" title="<?= htmlspecialchars((string)$r['row_hash']) ?>"><?= substr((string)$r['row_hash'], 0, 12) ?></td>
+        <td class="wrapany" style="color:#8aa0b4"><?= htmlspecialchars((string)$r['detail']) ?><?php if ($owner_note): ?> <span style="color:#f4a400">&rarr; belongs to <?= htmlspecialchars($owner_note) ?></span><?php endif; ?></td>
+        <td class="nowrap" style="color:#8aa0b4;font-size:12px"><?= htmlspecialchars((string)$r['ip']) ?></td>
+        <td class="mono nowrap" style="color:#55697c;font-size:11px" title="<?= htmlspecialchars((string)$r['row_hash']) ?>"><?= substr((string)$r['row_hash'], 0, 12) ?></td>
       </tr>
     <?php endforeach; ?>
     <?php if (!$rows): ?><tr><td colspan="7" style="color:#8aa0b4">No audit entries yet. If this stays empty after activity, recreate the DB (docker compose down -v) so the audit table exists.</td></tr><?php endif; ?>
   </table>
+  </div>
 </div>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
